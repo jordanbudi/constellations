@@ -144,8 +144,9 @@ function drawMessage(text) {
 // register as long or multi-finger touches, so:
 //   - the "hold to exit" gesture only works before the first tap (idle) and
 //     after the reveal is over (done), never while the card is on the screen
-//   - in the guide phase, the first touch that lifts advances, however long it
-//     lasted or however much it moved
+//   - in the guide phase, the moment anything touches the screen (finger or
+//     card press) the countdown starts. We don't wait for a lift, because iOS
+//     often cancels a large or flat contact instead of reporting it lifting
 //   - once the countdown starts, every touch is ignored until the reveal ends
 //   - an invisible button in the bottom-left corner exits at any time: a
 //     quick, single-finger tap that starts and ends inside it
@@ -174,6 +175,10 @@ function attachInput(r) {
     clearTimeout(holdTimer);
     const all = e.touches ? [...e.touches] : [e];
     cornerStart = all.length === 1 && inCorner(all[0]) ? performance.now() : 0;
+    if (r.phase === "guide" && !cornerStart) {
+      onTap(); // starts the countdown right away
+      return;
+    }
     if (canExit()) holdTimer = setTimeout(exit, EXIT_HOLD_MS);
   };
   const up = (e) => {
@@ -183,9 +188,10 @@ function attachInput(r) {
     if (cornerStart && inCorner(lifted) && performance.now() - cornerStart < CORNER_TAP_MS) {
       return exit();
     }
-    // Only act when the last finger (or the card) lifts.
+    // idle → guide happens on lift of the last finger. (Guide → countdown is
+    // handled on touch down above.)
     if (e.touches && e.touches.length > 0) return;
-    if (!exited) onTap();
+    if (!exited && r.phase === "idle") onTap();
   };
   const cancel = () => clearTimeout(holdTimer);
 

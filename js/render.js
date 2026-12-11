@@ -76,11 +76,14 @@ export function drawDots(ctx, pattern, state, opacity = 1) {
 //   style: "guide"  – soft grey card, used on stage for the first tap
 //          "calibrate" – brighter outline with a crosshair, used while calibrating
 export function drawCardOutline(ctx, state, style = "guide") {
-  const { calibration: calib, geometry: geo } = state;
+  const { calibration: calib, geometry: geo, settings } = state;
   if (!calib) return;
-  const w = calib.width;
-  const h = calib.width * geo.aspect;
-  const radius = w * 0.05;
+  // The stage guide is exactly the size of the black patch that replaces it
+  // (card + black edge), so nothing changes shape at the switch.
+  const m = style === "guide" ? settings.silhouetteMargin : 0;
+  const w = calib.width + m * 2;
+  const h = calib.width * geo.aspect + m * 2;
+  const radius = calib.width * 0.05 + m;
   ctx.save();
   ctx.translate(calib.cx, calib.cy);
   ctx.rotate(calib.angle);
