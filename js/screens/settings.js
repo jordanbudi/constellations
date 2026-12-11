@@ -147,13 +147,19 @@ function backgroundPicker(s) {
   const customSwatch = custom.querySelector(".swatch");
   customSwatch.textContent = "⤒";
 
+  // The file input must be opened directly inside the tap: iPhone Safari
+  // ignores file.click() if anything is awaited first. So we remember whether
+  // an image is saved (hasImage) instead of checking the database on tap.
   const file = document.createElement("input");
   file.type = "file";
   file.accept = "image/*";
-  file.hidden = true;
+  file.className = "visually-hidden";
+  file.tabIndex = -1;
 
+  let hasImage = false;
   const showPreview = async () => {
     const blob = await loadBackground();
+    hasImage = !!blob;
     if (blob) {
       customSwatch.textContent = "";
       customSwatch.style.backgroundImage = `url("${URL.createObjectURL(blob)}")`;
@@ -164,10 +170,9 @@ function backgroundPicker(s) {
 
   black.onclick = () => select("black");
   white.onclick = () => select("white");
-  custom.onclick = async () => {
-    // First tap with no image (or a tap on the selected tile) opens the picker.
-    const has = await loadBackground();
-    if (!has || s.background === "custom") file.click();
+  custom.onclick = () => {
+    // No image yet: open the picker. Image saved: just select it.
+    if (!hasImage) file.click();
     else select("custom");
   };
   file.onchange = async () => {
@@ -177,7 +182,7 @@ function backgroundPicker(s) {
       await saveBackground(file.files[0]);
       await showPreview();
       select("custom");
-      msg.textContent = "Saved. Tap the tile again to change it.";
+      msg.textContent = "Saved.";
     } catch (e) {
       console.error(e);
       msg.textContent = "Couldn't read that image. Try a screenshot (PNG or JPEG).";
@@ -185,11 +190,17 @@ function backgroundPicker(s) {
     file.value = "";
   };
 
+  const change = document.createElement("button");
+  change.type = "button";
+  change.textContent = "Upload image";
+  change.onclick = () => file.click();
+
   const remove = document.createElement("button");
   remove.type = "button";
   remove.textContent = "Remove image";
   remove.onclick = async () => {
     await clearBackground();
+    hasImage = false;
     customSwatch.style.backgroundImage = "";
     customSwatch.textContent = "⤒";
     if (s.background === "custom") select("black");
@@ -198,7 +209,10 @@ function backgroundPicker(s) {
 
   const frag = document.createElement("div");
   wrap.append(black, white, custom);
-  frag.append(wrap, file, remove, msg);
+  const buttons = document.createElement("div");
+  buttons.className = "row";
+  buttons.append(change, remove);
+  frag.append(wrap, file, buttons, msg);
   const hint = document.createElement("p");
   hint.className = "hint";
   hint.textContent =

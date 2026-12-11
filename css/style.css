@@ -196,3 +196,5 @@ textarea { min-height: 6em; margin-top: 8px; }
   font-size: 1.6rem; color: var(--muted);
 }
 .bg-tile span { font-size: 0.85rem; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
