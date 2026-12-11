@@ -1,0 +1,119 @@
+# Constellations
+
+A phone web app for a hole-punched star card. You lay the card on the phone,
+and only the holes that spell out the spectator's card, number, ESP symbol or
+initials light up. Every other hole stays dark.
+
+It's plain HTML, CSS and JavaScript with no build step and no server. Everything
+(calibration, settings, routines, background image) is saved on the phone.
+
+## Using it
+
+1. **Open it on your phone**, then add it to your home screen (Share → Add to
+   Home Screen). The home-screen version runs full screen with no Safari
+   toolbars, which keeps calibration steady.
+2. **Calibrate.** Lay the card on the screen, front facing up, and drag, pinch
+   and twist the outline until every lit dot shines through a hole. The arrow
+   buttons nudge by 1 px, 0.5% size and 0.25°. Tap **Save**.
+3. **Test dots** lights all 98 reveal holes so you can check calibration.
+4. **Perform.** Pick a mode and tap what to reveal. The screen goes to the stage:
+   - 1st tap: card outline appears. Place the card on it.
+   - 2nd tap: after the delay, the dots fade in, stay lit, and fade out.
+   - Press and hold for about a second (or two-finger tap) to go back.
+
+| Mode | Top grid | Bottom grid | How to pick |
+|---|---|---|---|
+| Cards | value (A–K) | suit | tap value, then suit |
+| Numbers | first digit | second digit | tap two digits |
+| ESP | symbol | (dark) | tap symbol |
+| Initials | first letter | second letter | tap two letters, or one + Show |
+| Routines | your design | your design | tap a saved routine |
+
+**Builder:** tap any dot to turn it on or off (no drawing). You can start from a
+built-in reveal by typing `QH`, `10S`, `42`, `star` or `JB` (`i:JS` forces
+initials J S rather than the Jack of Spades), then change dots and save it as a
+routine.
+
+**Background:** Settings → Background picks what the phone shows around the
+card: black, white, or your own image, such as a screenshot of your home screen
+or Notes, so it looks like you just pulled out your phone. During the reveal a
+black card-shaped patch sits under the card so the decoy holes stay dark. It
+fades away afterwards.
+
+**Backup:** Safari and the home-screen app keep separate storage on iPhone. Use
+Settings → Backup → Copy in one, and Paste in the other. (The background image
+isn't in the backup, so upload it again in each.)
+
+## How the code is laid out
+
+```
+index.html              all screens as <section>s; only one is visible at a time
+css/style.css           all styling (iPhone safe areas, dvh sizing, tap targets)
+sw.js                   offline cache, so it works with no signal (bump VERSION after edits)
+manifest.webmanifest    home-screen app name/icon
+js/
+  app.js                router: maps #home, #stage, #test, #calibrate, #builder, #settings to screens
+  nav.js                perform(pattern): sends a pattern to the stage
+  geometry.js           WHERE the holes are on the card, and card→screen maths
+  glyphs.js             WHAT each reveal looks like (7×7 dot pictures) + pattern helpers
+  storage.js            saved data (localStorage) and default settings
+  background.js         background image (IndexedDB) and how it's applied
+  render.js             canvas drawing: dots, outline, black card patch
+  screens/
+    home.js             mode tabs and pickers
+    stage.js            performance sequence (taps, delay, fades, redirect)
+    calibrate.js        drag/pinch/rotate + nudge buttons
+    builder.js          tap-to-toggle editor and saved routines
+    settings.js         settings form (built from a FIELDS list)
+```
+
+### Key ideas
+
+- **A pattern is 98 true/false values**: index 0–48 is the top 7×7 grid, 49–97
+  the bottom, each row by row, left to right. Every mode just builds a pattern
+  and calls `perform(pattern)`.
+- **Card units**: hole positions are stored as fractions of the card (u across,
+  v down, 0–1), so they don't depend on screen size. Calibration stores where
+  the card is on screen (`cx`, `cy`, `width`, `angle`), and
+  `geometry.cardToScreen()` converts between them.
+- The default hole positions were measured from a backlit photo of the card.
+  If dots sit consistently a little off, adjust them in Settings → Card geometry
+  and then copy the better numbers into `DEFAULT_GEOMETRY` in `geometry.js`.
+
+### Recipes for adding features
+
+- **Change a glyph:** edit its 7 rows in `glyphs.js` (`#` lit, `.` dark).
+- **Add a setting:** add a default to `DEFAULT_SETTINGS` in `storage.js`, add a
+  row to `FIELDS` in `screens/settings.js`, then read it from
+  `store.load().settings` wherever you need it.
+- **Add a mode:** add a tab button in `index.html` (`data-mode="yourmode"`),
+  write a `yourmode(panel)` function in `screens/home.js` that ends by calling
+  `perform(pattern)`, and add it to the lookup in `renderPanel()`.
+- **Change the performance sequence:** everything is in `screens/stage.js`
+  (`onTap`, `startSequence`, `finish`).
+
+## Running it on your computer
+
+Any static file server works. Because the app uses JavaScript modules, opening
+`index.html` straight from disk won't work.
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000 (use your browser's phone emulator)
+```
+
+To try it on your phone over Wi-Fi, open `http://<your-computer's-IP>:8000`.
+Some features, like keeping the screen awake and offline mode, need HTTPS, so
+use a hosted copy for real performances.
+
+## Hosting
+
+GitHub Pages serves this folder as-is (Settings → Pages → Deploy from branch →
+`main` / root). Pages on a **private** repo needs a paid GitHub plan. Other
+options: make the repo public (the page has `noindex`, but the code would be
+visible), or drag the folder onto Netlify Drop or Cloudflare Pages.
+
+## Credit
+
+This is an original app written from scratch to work with a physical card I own.
+It contains no code or assets from the card's commercial app.

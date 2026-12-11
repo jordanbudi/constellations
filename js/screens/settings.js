@@ -1,0 +1,233 @@
+// Settings: timings, background, redirect, look, card geometry, backup.
+// Every change saves immediately; there is no Save button to forget.
+//
+// To add a setting: add a default in storage.js (DEFAULT_SETTINGS) and a row
+// to FIELDS below. The form builds itself from FIELDS.
+
+import * as store from "../storage.js";
+import { saveBackground, loadBackground, clearBackground } from "../background.js";
+
+const $ = (id) => document.getElementById(id);
+
+const FIELDS = [
+  { section: "Timing" },
+  { key: "delaySec", label: "Delay before dots appear", type: "range", min: 0, max: 15, step: 0.5, unit: "s" },
+  { key: "fadeInSec", label: "Fade in", type: "range", min: 0, max: 5, step: 0.25, unit: "s" },
+  { key: "holdSec", label: "Stay lit", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s" },
+  { key: "fadeOutSec", label: "Fade out", type: "range", min: 0, max: 5, step: 0.25, unit: "s" },
+  { key: "clearAfterSec", label: "Remove black card shape after", type: "range", min: 0, max: 10, step: 0.5, unit: "s" },
+  { key: "showGuideOnFirstTap", label: "First tap shows the card outline", type: "check" },
+
+  { section: "Background", custom: "background" },
+
+  { section: "After the reveal" },
+  { key: "redirect", label: "Open a page after the reveal", type: "check" },
+  { key: "redirectUrl", label: "Page to open", type: "url" },
+
+  { section: "Look" },
+  { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×" },
+  { key: "dotColor", label: "Dot colour", type: "color" },
+  { key: "glow", label: "Soft glow", type: "check" },
+  { key: "silhouetteMargin", label: "Black edge around card", type: "range", min: 0, max: 30, step: 1, unit: "px" },
+  { key: "mirror", label: "Mirror (card placed face-down)", type: "check" },
+];
+
+const GEO_FIELDS = [
+  { path: ["top", "u"], label: "Top grid, first hole, across (u)" },
+  { path: ["top", "v"], label: "Top grid, first hole, down (v)" },
+  { path: ["bottom", "u"], label: "Bottom grid, first hole, across (u)" },
+  { path: ["bottom", "v"], label: "Bottom grid, first hole, down (v)" },
+  { path: ["pitchU"], label: "Hole spacing across" },
+  { path: ["pitchV"], label: "Hole spacing down" },
+  { path: ["aspect"], label: "Card height ÷ width" },
+];
+
+export function initSettings() {
+  $("geometry-reset").addEventListener("click", () => {
+    store.resetGeometry();
+    renderGeometry();
+  });
+  $("backup-export").addEventListener("click", async () => {
+    const text = store.exportJSON();
+    $("backup-text").value = text;
+    try {
+      await navigator.clipboard.writeText(text);
+      $("backup-export").textContent = "Copied ✓";
+    } catch {
+      $("backup-export").textContent = "Select the text below and copy";
+    }
+  });
+  $("backup-import").addEventListener("click", () => {
+    try {
+      store.importJSON($("backup-text").value);
+      showSettings();
+      $("backup-import").textContent = "Restored ✓";
+    } catch {
+      $("backup-import").textContent = "That isn't a valid backup";
+    }
+  });
+}
+
+export function showSettings() {
+  renderSettings();
+  renderGeometry();
+}
+
+function renderSettings() {
+  const form = $("settings-form");
+  form.innerHTML = "";
+  const s = store.load().settings;
+
+  for (const f of FIELDS) {
+    if (f.section) {
+      const h = document.createElement("h3");
+      h.textContent = f.section;
+      form.append(h);
+      if (f.custom === "background") form.append(backgroundPicker(s));
+      continue;
+    }
+    const row = document.createElement("label");
+    row.className = "field " + f.type;
+    const name = document.createElement("span");
+    name.textContent = f.label;
+    const input = document.createElement("input");
+    const out = document.createElement("output");
+
+    if (f.type === "range") {
+      Object.assign(input, { type: "range", min: f.min, max: f.max, step: f.step, value: s[f.key] });
+      out.textContent = s[f.key] + f.unit;
+      input.oninput = () => {
+        out.textContent = input.value + f.unit;
+        store.update((st) => (st.settings[f.key] = +input.value));
+      };
+      row.append(name, out, input);
+    } else if (f.type === "check") {
+      Object.assign(input, { type: "checkbox", checked: !!s[f.key] });
+      input.onchange = () => store.update((st) => (st.settings[f.key] = input.checked));
+      row.append(input, name);
+    } else {
+      Object.assign(input, { type: f.type === "url" ? "url" : f.type, value: s[f.key] });
+      input.onchange = () => store.update((st) => (st.settings[f.key] = input.value));
+      row.append(name, input);
+    }
+    form.append(row);
+  }
+}
+
+// Three tiles: Black, White, Custom image (tap Custom to upload).
+function backgroundPicker(s) {
+  const wrap = document.createElement("div");
+  wrap.className = "bg-tiles";
+  const msg = document.createElement("p");
+  msg.className = "hint";
+
+  const tile = (value, label, styleFn) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bg-tile" + (s.background === value ? " selected" : "");
+    const swatch = document.createElement("div");
+    swatch.className = "swatch";
+    styleFn?.(swatch);
+    const cap = document.createElement("span");
+    cap.textContent = label;
+    b.append(swatch, cap);
+    b.dataset.value = value;
+    return b;
+  };
+
+  const select = (value) => {
+    store.update((st) => (st.settings.background = value));
+    s.background = value;
+    wrap.querySelectorAll(".bg-tile").forEach((t) => t.classList.toggle("selected", t.dataset.value === value));
+  };
+
+  const black = tile("black", "Black", (sw) => (sw.style.background = "#000"));
+  const white = tile("white", "White", (sw) => (sw.style.background = "#fff"));
+  const custom = tile("custom", "Your image");
+  const customSwatch = custom.querySelector(".swatch");
+  customSwatch.textContent = "⤒";
+
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = "image/*";
+  file.hidden = true;
+
+  const showPreview = async () => {
+    const blob = await loadBackground();
+    if (blob) {
+      customSwatch.textContent = "";
+      customSwatch.style.backgroundImage = `url("${URL.createObjectURL(blob)}")`;
+    }
+    return blob;
+  };
+  showPreview();
+
+  black.onclick = () => select("black");
+  white.onclick = () => select("white");
+  custom.onclick = async () => {
+    // First tap with no image (or a tap on the selected tile) opens the picker.
+    const has = await loadBackground();
+    if (!has || s.background === "custom") file.click();
+    else select("custom");
+  };
+  file.onchange = async () => {
+    if (!file.files[0]) return;
+    msg.textContent = "Saving…";
+    try {
+      await saveBackground(file.files[0]);
+      await showPreview();
+      select("custom");
+      msg.textContent = "Saved. Tap the tile again to change it.";
+    } catch (e) {
+      console.error(e);
+      msg.textContent = "Couldn't read that image. Try a screenshot (PNG or JPEG).";
+    }
+    file.value = "";
+  };
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Remove image";
+  remove.onclick = async () => {
+    await clearBackground();
+    customSwatch.style.backgroundImage = "";
+    customSwatch.textContent = "⤒";
+    if (s.background === "custom") select("black");
+    msg.textContent = "Removed.";
+  };
+
+  const frag = document.createElement("div");
+  wrap.append(black, white, custom);
+  frag.append(wrap, file, remove, msg);
+  const hint = document.createElement("p");
+  hint.className = "hint";
+  hint.textContent =
+    "Tip: a screenshot of your home screen or Notes makes it look like you just pulled out your phone.";
+  frag.append(hint);
+  return frag;
+}
+
+function renderGeometry() {
+  const form = $("geometry-form");
+  form.innerHTML = "";
+  const geo = store.load().geometry;
+  for (const f of GEO_FIELDS) {
+    const row = document.createElement("label");
+    row.className = "field number";
+    const name = document.createElement("span");
+    name.textContent = f.label;
+    const input = document.createElement("input");
+    input.type = "number";
+    input.step = "0.001";
+    input.inputMode = "decimal";
+    input.value = f.path.reduce((o, k) => o[k], geo);
+    input.onchange = () =>
+      store.update((st) => {
+        let o = st.geometry;
+        for (const k of f.path.slice(0, -1)) o = o[k];
+        o[f.path.at(-1)] = +input.value;
+      });
+    row.append(name, input);
+    form.append(row);
+  }
+}

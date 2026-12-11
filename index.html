@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Constellations</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- HOME: pick what to reveal -->
+  <section id="home" class="screen">
+    <header class="top">
+      <h1>Constellations</h1>
+      <p id="calib-warning" class="warn" hidden>Not calibrated yet. Tap <b>Calibrate</b> first.</p>
+    </header>
+
+    <nav class="tabs" id="mode-tabs">
+      <button data-mode="cards" class="active">Cards</button>
+      <button data-mode="numbers">Numbers</button>
+      <button data-mode="esp">ESP</button>
+      <button data-mode="initials">Initials</button>
+      <button data-mode="routines">Routines</button>
+    </nav>
+
+    <div id="mode-panel" class="panel"></div>
+
+    <footer class="toolbar">
+      <a href="#calibrate">Calibrate</a>
+      <a href="#builder">Builder</a>
+      <a href="#test">Test dots</a>
+      <a href="#settings">Settings</a>
+    </footer>
+  </section>
+
+  <!-- STAGE: the black performance screen -->
+  <section id="stage" class="screen fullscreen" hidden>
+    <div id="stage-bg"></div>
+    <canvas id="stage-canvas"></canvas>
+  </section>
+
+  <!-- CALIBRATE: line the outline up with the real card -->
+  <section id="calibrate" class="screen fullscreen" hidden>
+    <canvas id="calib-canvas"></canvas>
+    <div class="calib-help" id="calib-help">
+      Lay the card on the screen, front up. Drag, pinch and twist until every lit dot shines through a hole.
+    </div>
+    <div class="calib-bar" id="calib-bar">
+      <div class="row">
+        <button data-nudge="left">◀</button>
+        <button data-nudge="up">▲</button>
+        <button data-nudge="down">▼</button>
+        <button data-nudge="right">▶</button>
+        <button data-nudge="smaller">−</button>
+        <button data-nudge="bigger">+</button>
+        <button data-nudge="ccw">⟲</button>
+        <button data-nudge="cw">⟳</button>
+      </div>
+      <div class="row">
+        <button id="calib-reset">Reset</button>
+        <button id="calib-hide">Hide bar</button>
+        <button id="calib-done" class="primary">Save</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILDER: tap dots on/off to make a custom pattern -->
+  <section id="builder" class="screen" hidden>
+    <header class="top">
+      <a href="#home" class="back">‹ Back</a>
+      <h2>Builder</h2>
+    </header>
+    <p class="hint">Tap a dot to turn it on or off. Top grid is the upper 7×7, bottom grid the lower 7×7.</p>
+    <div class="builder-wrap">
+      <svg id="builder-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="builder-controls">
+      <div class="row">
+        <input id="builder-seed" placeholder="Start from: QH, 42, JB, star…" autocapitalize="characters">
+        <button id="builder-load">Load</button>
+      </div>
+      <div class="row">
+        <button id="builder-clear">Clear</button>
+        <button id="builder-clear-top">Clear top</button>
+        <button id="builder-clear-bottom">Clear bottom</button>
+        <button id="builder-preview">Preview</button>
+      </div>
+      <div class="row">
+        <input id="builder-name" placeholder="Routine name">
+        <button id="builder-save" class="primary">Save</button>
+      </div>
+    </div>
+    <h3>Saved routines</h3>
+    <ul id="builder-list" class="list"></ul>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen" hidden>
+    <header class="top">
+      <a href="#home" class="back">‹ Back</a>
+      <h2>Settings</h2>
+    </header>
+    <form id="settings-form" class="form"></form>
+
+    <h3>Card geometry</h3>
+    <p class="hint">Only touch these if dots land a little off the holes after calibrating. Units are fractions of the card's width (u) and height (v).</p>
+    <form id="geometry-form" class="form"></form>
+    <button id="geometry-reset">Reset geometry to defaults</button>
+
+    <h3>Backup</h3>
+    <p class="hint">Copy everything (calibration, settings, routines) to move it between Safari and the home-screen app.</p>
+    <div class="row">
+      <button id="backup-export">Copy backup</button>
+      <button id="backup-import">Paste backup</button>
+    </div>
+    <textarea id="backup-text" rows="4" placeholder="Backup text appears here"></textarea>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
