@@ -19,7 +19,10 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 4. **Perform.** Pick a mode and tap what to reveal. The screen goes to the stage:
    - 1st tap: card outline appears. Place the card on it.
    - 2nd tap: after the delay, the dots fade in, stay lit, and fade out.
-   - Press and hold for about a second (or two-finger tap) to go back.
+   - To go back, quick-tap the invisible button in the bottom-left corner
+     (works any time). Or press and hold for 1.5 s, which works only before
+     the first tap or after the reveal, so the card resting on the screen
+     can't cancel a routine.
 
 | Mode | Top grid | Bottom grid | How to pick |
 |---|---|---|---|

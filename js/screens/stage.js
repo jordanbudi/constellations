@@ -6,7 +6,8 @@
 //              then fade out; the black shape then fades away
 //   then     → just the background again, or the redirect page if turned on
 //
-// To leave: press and hold anywhere for about 1 second, or tap with two fingers.
+// To leave: tap the invisible button in the bottom-left corner (any time), or
+// press and hold for 1.5 s before the first tap or after the reveal.
 // In test mode (#test) all holes light at once and stay lit until you leave.
 
 import * as store from "../storage.js";
@@ -37,7 +38,7 @@ export function startStage(pattern, { onExit, test = false } = {}) {
   attachInput(run);
 
   if (!state.calibration) {
-    drawMessage("Calibrate first (hold to go back)");
+    drawMessage("Calibrate first (press and hold to go back)");
     return;
   }
   if (test) {
@@ -139,12 +140,24 @@ function drawMessage(text) {
   ctx.restore();
 }
 
+// Touch handling. A card lying on the screen, and the fingers holding it,
+// register as long or multi-finger touches, so:
+//   - the "hold to exit" gesture only works before the first tap (idle) and
+//     after the reveal is over (done), never while the card is on the screen
+//   - in the guide phase, the first touch that lifts advances, however long it
+//     lasted or however much it moved
+//   - once the countdown starts, every touch is ignored until the reveal ends
+//   - an invisible button in the bottom-left corner exits at any time: a
+//     quick, single-finger tap that starts and ends inside it
+const EXIT_HOLD_MS = 1500;
+const CORNER_PX = 80; // size of the invisible exit button
+const CORNER_TAP_MS = 600;
+
+const inCorner = (p) => p.clientX < CORNER_PX && p.clientY > window.innerHeight - CORNER_PX;
+
 function attachInput(r) {
   const el = canvas();
   let holdTimer = 0;
-  let moved = false;
-  let startX = 0;
-  let startY = 0;
   let exited = false;
 
   const exit = () => {
@@ -152,35 +165,35 @@ function attachInput(r) {
     exited = true;
     r.onExit?.();
   };
+  const canExit = () => r.phase === "idle" || r.phase === "done" || !store.load().calibration;
+
+  let cornerStart = 0; // time a corner-only touch began, 0 if not a corner tap
 
   const down = (e) => {
     e.preventDefault();
-    if (e.touches && e.touches.length >= 2) return exit();
-    const p = e.touches ? e.touches[0] : e;
-    startX = p.clientX;
-    startY = p.clientY;
-    moved = false;
-    holdTimer = setTimeout(exit, 900);
-  };
-  const move = (e) => {
-    const p = e.touches ? e.touches[0] : e;
-    if (Math.hypot(p.clientX - startX, p.clientY - startY) > 12) {
-      moved = true;
-      clearTimeout(holdTimer);
-    }
+    clearTimeout(holdTimer);
+    const all = e.touches ? [...e.touches] : [e];
+    cornerStart = all.length === 1 && inCorner(all[0]) ? performance.now() : 0;
+    if (canExit()) holdTimer = setTimeout(exit, EXIT_HOLD_MS);
   };
   const up = (e) => {
     e.preventDefault();
     clearTimeout(holdTimer);
-    if (!exited && !moved) onTap();
+    const lifted = e.changedTouches ? e.changedTouches[0] : e;
+    if (cornerStart && inCorner(lifted) && performance.now() - cornerStart < CORNER_TAP_MS) {
+      return exit();
+    }
+    // Only act when the last finger (or the card) lifts.
+    if (e.touches && e.touches.length > 0) return;
+    if (!exited) onTap();
   };
+  const cancel = () => clearTimeout(holdTimer);
 
   const opts = { passive: false };
   el.addEventListener("touchstart", down, opts);
-  el.addEventListener("touchmove", move, opts);
   el.addEventListener("touchend", up, opts);
+  el.addEventListener("touchcancel", cancel, opts);
   el.addEventListener("mousedown", down);
-  el.addEventListener("mousemove", move);
   el.addEventListener("mouseup", up);
   const onResize = () => {
     ctx = fitCanvas(el);
@@ -191,10 +204,9 @@ function attachInput(r) {
   r.detach = () => {
     clearTimeout(holdTimer);
     el.removeEventListener("touchstart", down, opts);
-    el.removeEventListener("touchmove", move, opts);
     el.removeEventListener("touchend", up, opts);
+    el.removeEventListener("touchcancel", cancel, opts);
     el.removeEventListener("mousedown", down);
-    el.removeEventListener("mousemove", move);
     el.removeEventListener("mouseup", up);
     window.removeEventListener("resize", onResize);
   };
