@@ -5,6 +5,7 @@
      instead of being fixed at one phone's size. */
 
 :root {
+  --stage-h: max(100lvh, calc(100vh + env(safe-area-inset-top, 0px)));
   --bg: #0b0d12;
   --panel: #151922;
   --line: #262c38;
@@ -46,13 +47,17 @@ html, body {
 }
 
 .screen.fullscreen {
-  /* 100lvh = the full screen height even behind Safari's toolbar, so the
-     background and dots reach the very bottom instead of leaving a band. */
-  position: fixed;
+  /* Full-screen layers are part of the page (absolute), NOT pinned (fixed).
+     In an iPhone home-screen app with a see-through status bar, iOS lays the
+     screen out one status-bar-height too short and clips anything "fixed" at
+     that line, leaving a band at the bottom. A page that is simply taller
+     than that does get drawn all the way down. --stage-h is that full height:
+     100lvh covers Safari (behind its toolbar); the calc covers the app. */
+  position: absolute;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100lvh;
+  width: 100%;
+  height: var(--stage-h);
   padding: 0;
   max-width: none;
   background: #000;
@@ -221,3 +226,11 @@ textarea { min-height: 6em; margin-top: 8px; }
    always covers the whole screen. See background.js. */
 #stage { background: transparent; }
 html.on-stage body { background: transparent; }
+
+/* While a full-screen layer is showing, make the page exactly that tall. */
+html:has(.screen.fullscreen:not([hidden])),
+html:has(.screen.fullscreen:not([hidden])) body {
+  height: var(--stage-h);
+  min-height: var(--stage-h);
+  /* No overflow:hidden here: that would clip the page back to the short height. */
+}

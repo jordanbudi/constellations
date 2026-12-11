@@ -71,7 +71,18 @@ export function initSettings() {
 }
 
 export function showSettings() {
-  $("app-version").textContent = "Version " + APP_VERSION;
+  // Version plus the screen numbers iOS reports, handy when a layout bug
+  // only shows up on a real phone.
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;height:100lvh;padding-top:env(safe-area-inset-top)";
+  document.body.append(probe);
+  const lvh = probe.clientHeight - parseFloat(getComputedStyle(probe).paddingTop);
+  const safeTop = parseFloat(getComputedStyle(probe).paddingTop);
+  probe.remove();
+  const app = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  $("app-version").textContent =
+    `Version ${APP_VERSION} · ${app ? "app" : "browser"} · window ${innerWidth}×${innerHeight} · ` +
+    `screen ${screen.width}×${screen.height} · lvh ${Math.round(lvh)} · top ${Math.round(safeTop)}`;
   renderSettings();
   renderGeometry();
 }

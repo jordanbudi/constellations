@@ -25,6 +25,7 @@ let run = null; // current run state; null when stopped
 
 export function startStage(pattern, { onExit, test = false } = {}) {
   const state = store.load();
+  window.scrollTo(0, 0);
   ctx = fitCanvas(canvas());
   clear(ctx, true);
   applyBackground(state.settings);
@@ -134,7 +135,7 @@ function drawMessage(text) {
   ctx.fillStyle = "#666";
   ctx.font = "16px -apple-system, system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(text, window.innerWidth / 2, window.innerHeight / 2);
+  ctx.fillText(text, window.innerWidth / 2, window.innerHeight / 2); // "Calibrate first" notice
   ctx.restore();
 }
 
@@ -152,7 +153,12 @@ const EXIT_HOLD_MS = 1500;
 const CORNER_PX = 80; // size of the invisible exit button
 const CORNER_TAP_MS = 600;
 
-const inCorner = (p) => p.clientX < CORNER_PX && p.clientY > window.innerHeight - CORNER_PX;
+// Measured against the stage itself, which is taller than window.innerHeight
+// in the iPhone home-screen app.
+const inCorner = (p) => {
+  const box = canvas().getBoundingClientRect();
+  return p.clientX < box.left + CORNER_PX && p.clientY > box.bottom - CORNER_PX;
+};
 
 function attachInput(r) {
   const el = canvas();

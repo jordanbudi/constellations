@@ -38,6 +38,7 @@ export function startCalibrate({ onDone }) {
   geo = structuredClone(state.geometry);
   target = "card";
   showTarget();
+  window.scrollTo(0, 0);
   ctx = fitCanvas($("calib-canvas"));
   $("calib-bar").hidden = false;
   $("calib-show").hidden = true;
