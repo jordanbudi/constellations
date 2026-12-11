@@ -34,11 +34,13 @@ export function clear(ctx, transparent = false) {
 }
 
 // Black card-shaped patch under the card, so the only light coming through
-// the card is from the lit dots (decoy holes stay dark). `opacity` lets it fade.
+// the card is from the lit dots (decoy holes stay dark). It is trimmed in from
+// the calibrated card edge by settings.patchInset px so it never peeks out
+// around the real card; the dot positions don't change. `opacity` lets it fade.
 export function drawSilhouette(ctx, state, opacity = 1) {
   const { calibration: calib, geometry: geo, settings } = state;
   if (!calib || opacity <= 0) return;
-  const m = settings.silhouetteMargin;
+  const m = -settings.patchInset;
   const w = calib.width + m * 2;
   const h = calib.width * geo.aspect + m * 2;
   ctx.save();
@@ -47,7 +49,7 @@ export function drawSilhouette(ctx, state, opacity = 1) {
   ctx.rotate(calib.angle);
   ctx.fillStyle = "#000";
   ctx.beginPath();
-  ctx.roundRect(-w / 2, -h / 2, w, h, calib.width * 0.05 + m);
+  ctx.roundRect(-w / 2, -h / 2, w, h, Math.max(0, calib.width * 0.05 + m));
   ctx.fill();
   ctx.restore();
 }
@@ -79,14 +81,12 @@ export function drawDots(ctx, pattern, state, opacity = 1) {
 //   style: "guide"  – soft grey card, used on stage for the first tap
 //          "calibrate" – brighter outline with a crosshair, used while calibrating
 export function drawCardOutline(ctx, state, style = "guide") {
-  const { calibration: calib, geometry: geo, settings } = state;
+  const { calibration: calib, geometry: geo } = state;
   if (!calib) return;
-  // The stage guide is exactly the size of the black patch that replaces it
-  // (card + black edge), so nothing changes shape at the switch.
-  const m = style === "guide" ? settings.silhouetteMargin : 0;
-  const w = calib.width + m * 2;
-  const h = calib.width * geo.aspect + m * 2;
-  const radius = calib.width * 0.05 + m;
+  // The outline is exactly the calibrated card size.
+  const w = calib.width;
+  const h = calib.width * geo.aspect;
+  const radius = calib.width * 0.05;
   ctx.save();
   ctx.translate(calib.cx, calib.cy);
   ctx.rotate(calib.angle);

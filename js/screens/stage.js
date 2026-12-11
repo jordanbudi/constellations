@@ -1,10 +1,13 @@
 // The performance screen. Two layers: the background (black, white, or your
 // own screenshot, see background.js) and a transparent canvas on top.
-//   1st tap  → card outline appears so you can place the card (if turned on)
-//   2nd tap  → outline becomes a black card shape under the card (so decoy
-//              holes stay dark); after the delay the dots fade in, stay lit,
-//              then fade out; the black shape then fades away
-//   then     → just the background again, or the redirect page if turned on
+//   1st tap   → grey card outline appears so you can place the card
+//   2nd touch → outline disappears: the spectator just sees the screen
+//               through every hole, nothing grey or black
+//   delay     → the reveal (black card shape + lit dots) appears, instantly
+//               or with a fade (Settings → Reveal appears)
+//   stay lit  → then the reveal vanishes, instantly or with a fade
+//               (Settings → Reveal goes away)
+//   then      → just the background again, or the redirect page if turned on
 //
 // To leave: tap the invisible button in the bottom-left corner (any time), or
 // press and hold for 1.5 s before the first tap or after the reveal.
@@ -68,28 +71,39 @@ function onTap() {
     drawCardOutline(ctx, state, "guide");
   } else if (run.phase === "guide") {
     run.phase = "waiting";
-    clear(ctx, true);
-    drawSilhouette(ctx, state, 1);
+    clear(ctx, true); // background only, so every hole shows light
     startSequence(state);
   }
-  // Taps during the reveal are ignored so a nervous double tap can't break it.
+  // Touches during the reveal are ignored so the card can't break it.
+}
+
+function paintReveal(r, state, opacity) {
+  clear(ctx, true);
+  drawSilhouette(ctx, state, opacity);
+  drawDots(ctx, r.pattern, state, opacity);
 }
 
 function startSequence(state) {
   const s = state.settings;
   const r = run;
-  r.timers.push(
-    setTimeout(() => {
-      animate(r, s.fadeInSec, 0, 1, () => {
-        r.phase = "hold";
-        r.timers.push(
-          setTimeout(() => {
-            animate(r, s.fadeOutSec, 1, 0, () => finish(r, s));
-          }, s.holdSec * 1000)
-        );
+  const later = (sec, fn) => r.timers.push(setTimeout(fn, sec * 1000));
+
+  later(s.delaySec, () => {
+    r.phase = "in";
+    const shown = () => {
+      r.phase = "hold";
+      later(s.holdSec, () => {
+        r.phase = "out";
+        if (s.revealOut === "fade") tween(r, s.fadeOutSec, 1, 0, (a) => paintReveal(r, state, a), () => finish(r, s));
+        else finish(r, s);
       });
-    }, s.delaySec * 1000)
-  );
+    };
+    if (s.revealIn === "fade") tween(r, s.fadeInSec, 0, 1, (a) => paintReveal(r, state, a), shown);
+    else {
+      paintReveal(r, state, 1);
+      shown();
+    }
+  });
 }
 
 // Animates from `from` to `to` over `seconds`. `paint(value)` draws one frame.
@@ -100,7 +114,6 @@ function tween(r, seconds, from, to, paint, done) {
     if (run !== r) return;
     const t = Math.min(1, (now - start) / dur);
     const eased = t * t * (3 - 2 * t); // smoothstep
-    clear(ctx, true);
     paint(from + (to - from) * eased);
     if (t < 1) r.raf = requestAnimationFrame(frame);
     else done();
@@ -108,27 +121,10 @@ function tween(r, seconds, from, to, paint, done) {
   r.raf = requestAnimationFrame(frame);
 }
 
-function animate(r, seconds, from, to, done) {
-  const state = store.load();
-  r.phase = to > from ? "in" : "out";
-  tween(r, seconds, from, to, (a) => {
-    drawSilhouette(ctx, state, 1);
-    drawDots(ctx, r.pattern, state, a);
-  }, done);
-}
-
 function finish(r, s) {
   r.phase = "done";
-  if (s.redirect && s.redirectUrl) {
-    location.replace(s.redirectUrl);
-    return;
-  }
-  const state = store.load();
-  r.timers.push(
-    setTimeout(() => {
-      tween(r, 0.4, 1, 0, (a) => drawSilhouette(ctx, state, a), () => clear(ctx, true));
-    }, s.clearAfterSec * 1000)
-  );
+  clear(ctx, true);
+  if (s.redirect && s.redirectUrl) location.replace(s.redirectUrl);
 }
 
 function drawMessage(text) {

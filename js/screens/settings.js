@@ -6,16 +6,18 @@
 
 import * as store from "../storage.js";
 import { saveBackground, loadBackground, clearBackground } from "../background.js";
+import { APP_VERSION } from "../version.js";
 
 const $ = (id) => document.getElementById(id);
 
 const FIELDS = [
   { section: "Timing" },
-  { key: "delaySec", label: "Delay before dots appear", type: "range", min: 0, max: 15, step: 0.5, unit: "s" },
-  { key: "fadeInSec", label: "Fade in", type: "range", min: 0, max: 5, step: 0.25, unit: "s" },
+  { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s" },
+  { key: "revealIn", label: "Reveal appears", type: "select", options: [["appear", "Instantly"], ["fade", "Fade in"]] },
+  { key: "fadeInSec", label: "Fade-in length", type: "range", min: 0.25, max: 5, step: 0.25, unit: "s" },
   { key: "holdSec", label: "Stay lit", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s" },
-  { key: "fadeOutSec", label: "Fade out", type: "range", min: 0, max: 5, step: 0.25, unit: "s" },
-  { key: "clearAfterSec", label: "Remove black card shape after", type: "range", min: 0, max: 10, step: 0.5, unit: "s" },
+  { key: "revealOut", label: "Reveal goes away", type: "select", options: [["vanish", "Instantly"], ["fade", "Fade out"]] },
+  { key: "fadeOutSec", label: "Fade-out length", type: "range", min: 0.25, max: 5, step: 0.25, unit: "s" },
   { key: "showGuideOnFirstTap", label: "First tap shows the card outline", type: "check" },
 
   { section: "Background", custom: "background" },
@@ -28,7 +30,7 @@ const FIELDS = [
   { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×" },
   { key: "dotColor", label: "Dot colour", type: "color" },
   { key: "glow", label: "Soft glow", type: "check" },
-  { key: "silhouetteMargin", label: "Black edge around card", type: "range", min: 0, max: 30, step: 1, unit: "px" },
+  { key: "patchInset", label: "Trim black reveal card in from edge", type: "range", min: 0, max: 20, step: 1, unit: "px" },
   { key: "mirror", label: "Mirror (card placed face-down)", type: "check" },
 ];
 
@@ -69,6 +71,7 @@ export function initSettings() {
 }
 
 export function showSettings() {
+  $("app-version").textContent = "Version " + APP_VERSION;
   renderSettings();
   renderGeometry();
 }
@@ -101,6 +104,17 @@ function renderSettings() {
         store.update((st) => (st.settings[f.key] = +input.value));
       };
       row.append(name, out, input);
+    } else if (f.type === "select") {
+      const sel = document.createElement("select");
+      for (const [value, text] of f.options) {
+        const o = document.createElement("option");
+        o.value = value;
+        o.textContent = text;
+        o.selected = s[f.key] === value;
+        sel.append(o);
+      }
+      sel.onchange = () => store.update((st) => (st.settings[f.key] = sel.value));
+      row.append(name, sel);
     } else if (f.type === "check") {
       Object.assign(input, { type: "checkbox", checked: !!s[f.key] });
       input.onchange = () => store.update((st) => (st.settings[f.key] = input.checked));

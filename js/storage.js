@@ -10,10 +10,12 @@ import { DEFAULT_GEOMETRY, GEOMETRY_VERSION } from "./geometry.js";
 const KEY = "constellations.v1";
 
 export const DEFAULT_SETTINGS = {
-  delaySec: 5, // wait after the second tap before dots appear
-  fadeInSec: 1.5, // how long the dots take to appear
-  holdSec: 3, // how long they stay fully lit
-  fadeOutSec: 1.5, // how long they take to disappear
+  delaySec: 5, // wait after the card goes down before the reveal
+  revealIn: "appear", // "appear" (instant) or "fade"
+  fadeInSec: 1.5, // fade length when revealIn is "fade"
+  holdSec: 3, // how long the reveal stays
+  revealOut: "vanish", // "vanish" (instant) or "fade"
+  fadeOutSec: 1, // fade length when revealOut is "fade"
   redirect: false, // after the reveal, open redirectUrl
   redirectUrl: "https://www.google.com/",
   showGuideOnFirstTap: true, // first tap shows the card outline for placement
@@ -22,8 +24,7 @@ export const DEFAULT_SETTINGS = {
   glow: true, // soft glow around each dot
   mirror: false, // turn on if you place the card face-down on the screen
   background: "black", // what the screen shows around the card: "black" | "white" | "custom"
-  silhouetteMargin: 6, // px of extra black around the card edge during the reveal
-  clearAfterSec: 1, // after the dots fade out, remove the black card shape after this long
+  patchInset: 4, // px the black reveal patch is trimmed in from the card edge
 };
 
 function defaults() {

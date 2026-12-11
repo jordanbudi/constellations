@@ -22,8 +22,12 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
    out of the way; **Show controls** (bottom-left) brings them back. Tap **Save**.
 3. **Test dots** lights all 98 reveal holes so you can check calibration.
 4. **Perform.** Pick a mode and tap what to reveal. The screen goes to the stage:
-   - 1st tap: card outline appears. Place the card on it.
-   - 2nd tap: after the delay, the dots fade in, stay lit, and fade out.
+   - 1st tap: a grey card outline appears. Place the card on it.
+   - When the card touches down, the outline disappears, so the spectator
+     sees light through every hole.
+   - After the delay, the reveal (black card shape + lit dots) appears, stays
+     lit, then disappears. Both are instant by default; either can fade
+     instead (Settings → Timing).
    - To go back, quick-tap the invisible button in the bottom-left corner
      (works any time). Or press and hold for 1.5 s, which works only before
      the first tap or after the reveal, so the card resting on the screen
@@ -45,8 +49,9 @@ routine.
 **Background:** Settings → Background picks what the phone shows around the
 card: black, white, or your own image, such as a screenshot of your home screen
 or Notes, so it looks like you just pulled out your phone. During the reveal a
-black card-shaped patch sits under the card so the decoy holes stay dark. It
-fades away afterwards.
+black card-shaped patch sits under the card so the decoy holes stay dark. It's
+trimmed a few px in from the card edge (Settings → Look) so it never peeks out
+around the real card.
 
 **Backup:** Safari and the home-screen app keep separate storage on iPhone. Use
 Settings → Backup → Copy in one, and Paste in the other. (The background image
@@ -58,6 +63,7 @@ isn't in the backup, so upload it again in each.)
 index.html              all screens as <section>s; only one is visible at a time
 css/style.css           all styling (iPhone safe areas, dvh sizing, tap targets)
 sw.js                   offline cache, so it works with no signal (bump VERSION after edits)
+js/version.js           version label shown in Settings (bump after edits)
 manifest.webmanifest    home-screen app name/icon
 js/
   app.js                router: maps #home, #stage, #test, #calibrate, #builder, #settings to screens
