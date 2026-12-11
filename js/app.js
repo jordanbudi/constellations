@@ -58,20 +58,6 @@ function route() {
   }
 }
 
-// Full-screen height for the stage and calibration. On iPhone, a home-screen
-// app with a see-through status bar reports a viewport that is short by the
-// status bar's height, leaving a black band at the bottom. The physical
-// screen height doesn't have that problem, so use whichever is taller.
-function setFullHeight() {
-  const portrait = window.innerHeight >= window.innerWidth;
-  const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const h = Math.max(window.innerHeight, document.documentElement.clientHeight, screenH);
-  document.documentElement.style.setProperty("--full-h", h + "px");
-}
-setFullHeight();
-window.addEventListener("resize", setFullHeight);
-window.addEventListener("orientationchange", setFullHeight);
-
 store.load();
 initHome();
 initBuilder();

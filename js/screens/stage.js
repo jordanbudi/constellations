@@ -1,5 +1,6 @@
-// The performance screen. Two layers: the background (black, white, or your
-// own screenshot, see background.js) and a transparent canvas on top.
+// The performance screen: the background (black, white, or your own
+// screenshot, painted on the page, see background.js) with a transparent
+// canvas on top.
 //   1st tap   → grey card outline appears so you can place the card
 //   2nd touch → outline disappears: the spectator just sees the screen
 //               through every hole, nothing grey or black
@@ -15,7 +16,7 @@
 
 import * as store from "../storage.js";
 import { fitCanvas, clear, drawDots, drawCardOutline, drawSilhouette } from "../render.js";
-import { applyBackground } from "../background.js";
+import { applyBackground, removeBackground } from "../background.js";
 
 const canvas = () => document.getElementById("stage-canvas");
 
@@ -26,7 +27,7 @@ export function startStage(pattern, { onExit, test = false } = {}) {
   const state = store.load();
   ctx = fitCanvas(canvas());
   clear(ctx, true);
-  applyBackground(document.getElementById("stage-bg"), state.settings);
+  applyBackground(state.settings);
   run = {
     pattern,
     onExit,
@@ -54,6 +55,7 @@ export function startStage(pattern, { onExit, test = false } = {}) {
 }
 
 export function stopStage() {
+  removeBackground();
   if (!run) return;
   run.timers.forEach(clearTimeout);
   cancelAnimationFrame(run.raf);

@@ -67,14 +67,26 @@ export async function clearBackground() {
 
 let currentUrl = null;
 
-// Applies the chosen background to an element (the stage's back layer).
-export async function applyBackground(el, settings) {
-  el.style.backgroundImage = "";
-  el.style.backgroundColor = settings.background === "white" ? "#fff" : "#000";
+// Paints the chosen background on the page itself (the <html> element), which
+// on iPhone covers the whole screen, status bar to bottom edge. The image is
+// sized to the screen's width and anchored to the top, so a full-screen
+// screenshot lines up exactly with the real screen without zooming.
+export async function applyBackground(settings) {
+  const root = document.documentElement;
+  root.classList.add("on-stage");
+  const color = settings.background === "white" ? "#fff" : "#000";
+  root.style.background = color;
   if (settings.background !== "custom") return;
   const blob = await loadBackground();
-  if (!blob) return;
+  if (!blob || !root.classList.contains("on-stage")) return;
   if (currentUrl) URL.revokeObjectURL(currentUrl);
   currentUrl = URL.createObjectURL(blob);
-  el.style.backgroundImage = `url("${currentUrl}")`;
+  root.style.background = `${color} url("${currentUrl}") top center / 100% auto no-repeat`;
+}
+
+// Puts the normal app background back when leaving the stage.
+export function removeBackground() {
+  const root = document.documentElement;
+  root.classList.remove("on-stage");
+  root.style.background = "";
 }
