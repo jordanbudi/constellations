@@ -8,9 +8,14 @@
 // bottom grid left of centre. The rest of the holes on the card are decoys and
 // never light up, so they are not listed here.
 //
-// These defaults were measured from a backlit photo of the card. If your
-// dots land a little off the holes, fine-tune them in Settings → Card geometry
-// rather than editing this file; the overrides are stored on the phone.
+// These defaults were measured from a backlit photo of the card, corrected
+// for the camera's perspective (all 98 holes fit to within 4% of the hole
+// spacing). If your dots still land a little off, use Calibrate → Top grid /
+// Bottom grid to nudge them; that's stored on the phone, not in this file.
+//
+// Bump GEOMETRY_VERSION whenever you change these defaults, so phones that
+// saved the old ones pick up the new ones.
+export const GEOMETRY_VERSION = 2;
 
 export const GRID_SIZE = 7;
 export const HOLES_PER_GRID = GRID_SIZE * GRID_SIZE; // 49
@@ -20,11 +25,11 @@ export const DEFAULT_GEOMETRY = {
   // Height ÷ width of the card (a wallet-size card is about 1.586).
   aspect: 1.586,
   // Distance between neighbouring holes, in card units.
-  pitchU: 0.0868, // across
-  pitchV: 0.0545, // down
+  pitchU: 0.0860, // across
+  pitchV: 0.0542, // down
   // Centre of the top-left hole of each grid, in card units.
-  top: { u: 0.319, v: 0.098 },
-  bottom: { u: 0.170, v: 0.561 },
+  top: { u: 0.3233, v: 0.0902 },
+  bottom: { u: 0.1599, v: 0.5343 },
 };
 
 // Returns an array of 98 {u, v} positions. Index 0–48 is the top grid,

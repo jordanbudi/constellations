@@ -51,9 +51,15 @@
   <section id="calibrate" class="screen fullscreen" hidden>
     <canvas id="calib-canvas"></canvas>
     <div class="calib-help" id="calib-help">
-      Lay the card on the screen, front up. Drag, pinch and twist to get close, then tap <b>Touch on</b> to lock it and finish with the arrow buttons (hold to repeat).
+      Lay the card on the screen, front up. Drag, pinch and twist to get close, then tap <b>Unlocked</b> to lock it and finish with the arrow buttons (hold to repeat). If one grid of dots is still off, pick <b>Top grid</b> or <b>Bottom grid</b> and nudge just that grid.
     </div>
+    <button id="calib-show" class="calib-show" hidden>Show controls</button>
     <div class="calib-bar" id="calib-bar">
+      <div class="row">
+        <button data-target="card" class="selected">Card</button>
+        <button data-target="top">Top grid</button>
+        <button data-target="bottom">Bottom grid</button>
+      </div>
       <div class="row">
         <button data-nudge="left">◀</button>
         <button data-nudge="up">▲</button>
@@ -65,7 +71,7 @@
         <button data-nudge="cw">⟳</button>
       </div>
       <div class="row">
-        <button id="calib-lock">🔓 Touch on</button>
+        <button id="calib-lock">🔓 Unlocked</button>
         <button id="calib-reset">Reset</button>
         <button id="calib-hide">Hide bar</button>
         <button id="calib-done" class="primary">Save</button>

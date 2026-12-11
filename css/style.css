@@ -198,3 +198,12 @@ textarea { min-height: 6em; margin-top: 8px; }
 .bg-tile span { font-size: 0.85rem; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+
+.calib-show {
+  position: absolute;
+  left: calc(var(--sal) + 12px);
+  bottom: calc(var(--sab) + 12px);
+  font-size: 0.8rem;
+  opacity: 0.85;
+  background: rgba(21, 25, 34, 0.92);
+}

@@ -5,7 +5,7 @@
 // calibrate in whichever one you will perform from. Use Settings → Backup to
 // copy your setup between them.
 
-import { DEFAULT_GEOMETRY } from "./geometry.js";
+import { DEFAULT_GEOMETRY, GEOMETRY_VERSION } from "./geometry.js";
 
 const KEY = "constellations.v1";
 
@@ -31,6 +31,7 @@ function defaults() {
     calibration: null, // { cx, cy, width, angle } in CSS px; null until calibrated
     settings: { ...DEFAULT_SETTINGS },
     geometry: structuredClone(DEFAULT_GEOMETRY),
+    geometryVersion: GEOMETRY_VERSION,
     routines: [], // [{ id, name, pattern: [98 booleans] }]
   };
 }
@@ -43,6 +44,11 @@ export function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved) {
+      // Saved with older built-in hole positions: switch to the new ones.
+      if (saved.geometryVersion !== GEOMETRY_VERSION) {
+        saved.geometry = structuredClone(DEFAULT_GEOMETRY);
+        saved.geometryVersion = GEOMETRY_VERSION;
+      }
       cache = {
         ...base,
         ...saved,
@@ -77,6 +83,8 @@ export function importJSON(text) {
   localStorage.setItem(KEY, JSON.stringify(data));
   return load();
 }
+
+export const DEFAULT_GEOMETRY_COPY = () => structuredClone(DEFAULT_GEOMETRY);
 
 export function resetGeometry() {
   update((s) => (s.geometry = structuredClone(DEFAULT_GEOMETRY)));

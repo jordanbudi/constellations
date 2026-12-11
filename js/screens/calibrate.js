@@ -7,15 +7,23 @@
 //   buttons      fine nudges (1 px, 0.5% size, 0.25°); hold to repeat
 //   Lock         stops touches moving the outline, so laying the card down
 //                doesn't knock it; then fine-tune with the buttons
+//   Card / Top / Bottom
+//                what the buttons adjust. "Top" and "Bottom" move just that
+//                grid of dots (1 px per tap) and − / + change the hole spacing.
+//                This corrects the hole map itself for your card, and is saved
+//                as the card geometry (Settings → Card geometry shows the numbers).
 
 import * as store from "../storage.js";
 import { fitCanvas, clear, drawDots, drawCardOutline } from "../render.js";
 import { allOnPattern } from "../glyphs.js";
+import { HOLES_PER_GRID } from "../geometry.js";
 
 let ctx = null;
 let calib = null; // working copy until saved
 let detach = null;
 let locked = false;
+let geo = null; // working copy of the card geometry until saved
+let target = "card"; // what the buttons adjust: "card" | "top" | "bottom"
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,8 +35,12 @@ function defaultCalibration() {
 export function startCalibrate({ onDone }) {
   const state = store.load();
   calib = { ...(state.calibration || defaultCalibration()) };
+  geo = structuredClone(state.geometry);
+  target = "card";
+  showTarget();
   ctx = fitCanvas($("calib-canvas"));
   $("calib-bar").hidden = false;
+  $("calib-show").hidden = true;
   $("calib-help").hidden = false;
   locked = false;
   showLock();
@@ -43,15 +55,27 @@ export function stopCalibrate() {
 
 function showLock() {
   const b = $("calib-lock");
-  b.textContent = locked ? "🔒 Locked" : "🔓 Touch on";
+  b.textContent = locked ? "🔒 Locked" : "🔓 Unlocked";
   b.classList.toggle("selected", locked);
 }
 
+function showTarget() {
+  document.querySelectorAll("[data-target]").forEach((b) => b.classList.toggle("selected", b.dataset.target === target));
+}
+
 function draw() {
-  const state = { ...store.load(), calibration: calib };
+  const state = { ...store.load(), calibration: calib, geometry: geo };
   clear(ctx);
   drawCardOutline(ctx, state, "calibrate");
-  drawDots(ctx, allOnPattern(), state, 1);
+  if (target === "card") {
+    drawDots(ctx, allOnPattern(), state, 1);
+  } else {
+    // Bright dots for the grid being adjusted, faint for the other one.
+    const top = allOnPattern().map((_, i) => i < HOLES_PER_GRID);
+    const bottom = top.map((x) => !x);
+    drawDots(ctx, target === "top" ? top : bottom, state, 1);
+    drawDots(ctx, target === "top" ? bottom : top, state, 0.25);
+  }
 }
 
 function attach(onDone) {
@@ -108,7 +132,21 @@ function attach(onDone) {
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", up);
 
-  const nudges = {
+  // Moving a grid: 1 screen px in card units.
+  const du = () => 1 / calib.width;
+  const dv = () => 1 / (calib.width * geo.aspect);
+  const grid = () => geo[target];
+  const gridNudges = {
+    left: () => (grid().u -= du()),
+    right: () => (grid().u += du()),
+    up: () => (grid().v -= dv()),
+    down: () => (grid().v += dv()),
+    bigger: () => ((geo.pitchU *= 1.002), (geo.pitchV *= 1.002)),
+    smaller: () => ((geo.pitchU /= 1.002), (geo.pitchV /= 1.002)),
+    cw: () => {},
+    ccw: () => {},
+  };
+  const cardNudges = {
     left: () => (calib.cx -= 1),
     right: () => (calib.cx += 1),
     up: () => (calib.cy -= 1),
@@ -118,6 +156,7 @@ function attach(onDone) {
     cw: () => (calib.angle += Math.PI / 720),
     ccw: () => (calib.angle -= Math.PI / 720),
   };
+  const nudges = new Proxy({}, { get: (_, k) => (target === "card" ? cardNudges : gridNudges)[k] });
   // Nudge once on press, then repeat (speeding up) while held.
   let repeat = 0;
   const stopRepeat = () => clearTimeout(repeat);
@@ -135,6 +174,13 @@ function attach(onDone) {
     };
     step();
   };
+  const onTarget = (e) => {
+    const t = e.target.closest("[data-target]")?.dataset.target;
+    if (!t) return;
+    target = t;
+    showTarget();
+    draw();
+  };
   const onLock = () => {
     locked = !locked;
     pointers.clear();
@@ -142,18 +188,25 @@ function attach(onDone) {
     showLock();
   };
   const onReset = () => {
-    calib = defaultCalibration();
+    if (target === "card") calib = defaultCalibration();
+    else geo = structuredClone(store.DEFAULT_GEOMETRY_COPY());
     draw();
   };
+  // Hiding the bar leaves a small "Show controls" button in the bottom-left
+  // corner to bring it back.
   const onHide = () => {
     $("calib-bar").hidden = true;
+    $("calib-show").hidden = false;
   };
-  // Tap the top-left corner to bring a hidden bar back.
-  const onCorner = (e) => {
-    if ($("calib-bar").hidden && e.clientX < 60 && e.clientY < 60) $("calib-bar").hidden = false;
+  const onShow = () => {
+    $("calib-bar").hidden = false;
+    $("calib-show").hidden = true;
   };
   const onSave = () => {
-    store.update((s) => (s.calibration = { ...calib }));
+    store.update((s) => {
+      s.calibration = { ...calib };
+      s.geometry = structuredClone(geo);
+    });
     onDone();
   };
   const onResize = () => {
@@ -165,10 +218,11 @@ function attach(onDone) {
   window.addEventListener("pointerup", stopRepeat);
   window.addEventListener("pointercancel", stopRepeat);
   $("calib-lock").addEventListener("click", onLock);
+  $("calib-bar").addEventListener("click", onTarget);
   $("calib-reset").addEventListener("click", onReset);
   $("calib-hide").addEventListener("click", onHide);
   $("calib-done").addEventListener("click", onSave);
-  canvas.addEventListener("pointerdown", onCorner);
+  $("calib-show").addEventListener("click", onShow);
   window.addEventListener("resize", onResize);
 
   return () => {
@@ -176,12 +230,13 @@ function attach(onDone) {
     canvas.removeEventListener("pointermove", move);
     canvas.removeEventListener("pointerup", up);
     canvas.removeEventListener("pointercancel", up);
-    canvas.removeEventListener("pointerdown", onCorner);
+    $("calib-show").removeEventListener("click", onShow);
     stopRepeat();
     $("calib-bar").removeEventListener("pointerdown", onNudge);
     window.removeEventListener("pointerup", stopRepeat);
     window.removeEventListener("pointercancel", stopRepeat);
     $("calib-lock").removeEventListener("click", onLock);
+    $("calib-bar").removeEventListener("click", onTarget);
     $("calib-reset").removeEventListener("click", onReset);
     $("calib-hide").removeEventListener("click", onHide);
     $("calib-done").removeEventListener("click", onSave);
