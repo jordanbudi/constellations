@@ -52,7 +52,7 @@ html, body {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100lvh;
+  height: var(--full-h, 100lvh); /* --full-h is set in app.js */
   padding: 0;
   max-width: none;
   background: #000;
@@ -68,7 +68,8 @@ html, body {
 #stage-bg {
   position: absolute;
   inset: 0;
-  background: #000 center / cover no-repeat;
+  /* Anchored to the top so a full-screen screenshot lines up with the real screen. */
+  background: #000 top center / cover no-repeat;
 }
 
 #home { display: flex; flex-direction: column; }
