@@ -163,7 +163,7 @@ textarea { min-height: 6em; margin-top: 8px; }
   border: 1px solid var(--line);
 }
 .calib-bar .row { margin: 4px 0; flex-wrap: nowrap; }
-.calib-bar .row button { flex: 1 1 0; padding: 0; min-width: 0; }
+.calib-bar .row button { flex: 1 1 0; padding: 0; min-width: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 
 /* ---- builder ---- */
 

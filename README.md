@@ -14,7 +14,9 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
    toolbars, which keeps calibration steady.
 2. **Calibrate.** Lay the card on the screen, front facing up, and drag, pinch
    and twist the outline until every lit dot shines through a hole. The arrow
-   buttons nudge by 1 px, 0.5% size and 0.25°. Tap **Save**.
+   buttons nudge by 1 px, 0.5% size and 0.25° (hold to repeat). Tap
+   **Touch on** to lock the outline once it's close, so laying the card down
+   doesn't move it, then finish with the buttons. Tap **Save**.
 3. **Test dots** lights all 98 reveal holes so you can check calibration.
 4. **Perform.** Pick a mode and tap what to reveal. The screen goes to the stage:
    - 1st tap: card outline appears. Place the card on it.

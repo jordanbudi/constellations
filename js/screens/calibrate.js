@@ -4,7 +4,9 @@
 //
 //   one finger   drag to move
 //   two fingers  pinch to resize, twist to rotate
-//   buttons      fine nudges (1 px, 0.5% size, 0.25°)
+//   buttons      fine nudges (1 px, 0.5% size, 0.25°); hold to repeat
+//   Lock         stops touches moving the outline, so laying the card down
+//                doesn't knock it; then fine-tune with the buttons
 
 import * as store from "../storage.js";
 import { fitCanvas, clear, drawDots, drawCardOutline } from "../render.js";
@@ -13,6 +15,7 @@ import { allOnPattern } from "../glyphs.js";
 let ctx = null;
 let calib = null; // working copy until saved
 let detach = null;
+let locked = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,6 +30,8 @@ export function startCalibrate({ onDone }) {
   ctx = fitCanvas($("calib-canvas"));
   $("calib-bar").hidden = false;
   $("calib-help").hidden = false;
+  locked = false;
+  showLock();
   draw();
   detach = attach(onDone);
 }
@@ -34,6 +39,12 @@ export function startCalibrate({ onDone }) {
 export function stopCalibrate() {
   detach?.();
   detach = null;
+}
+
+function showLock() {
+  const b = $("calib-lock");
+  b.textContent = locked ? "🔒 Locked" : "🔓 Touch on";
+  b.classList.toggle("selected", locked);
 }
 
 function draw() {
@@ -62,13 +73,14 @@ function attach(onDone) {
   };
 
   const down = (e) => {
+    if (locked) return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size <= 2) start = snapshot();
     $("calib-help").hidden = true;
   };
   const move = (e) => {
-    if (!pointers.has(e.pointerId) || !start) return;
+    if (locked || !pointers.has(e.pointerId) || !start) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const pts = [...pointers.values()];
     if (start.mode === "drag" && pts.length === 1) {
@@ -106,11 +118,28 @@ function attach(onDone) {
     cw: () => (calib.angle += Math.PI / 720),
     ccw: () => (calib.angle -= Math.PI / 720),
   };
+  // Nudge once on press, then repeat (speeding up) while held.
+  let repeat = 0;
+  const stopRepeat = () => clearTimeout(repeat);
   const onNudge = (e) => {
     const k = e.target.closest("[data-nudge]")?.dataset.nudge;
     if (!k) return;
-    nudges[k]();
-    draw();
+    e.preventDefault();
+    stopRepeat();
+    let wait = 350;
+    const step = () => {
+      nudges[k]();
+      draw();
+      repeat = setTimeout(step, wait);
+      wait = Math.max(30, wait * 0.8);
+    };
+    step();
+  };
+  const onLock = () => {
+    locked = !locked;
+    pointers.clear();
+    start = null;
+    showLock();
   };
   const onReset = () => {
     calib = defaultCalibration();
@@ -132,7 +161,10 @@ function attach(onDone) {
     draw();
   };
 
-  $("calib-bar").addEventListener("click", onNudge);
+  $("calib-bar").addEventListener("pointerdown", onNudge);
+  window.addEventListener("pointerup", stopRepeat);
+  window.addEventListener("pointercancel", stopRepeat);
+  $("calib-lock").addEventListener("click", onLock);
   $("calib-reset").addEventListener("click", onReset);
   $("calib-hide").addEventListener("click", onHide);
   $("calib-done").addEventListener("click", onSave);
@@ -145,7 +177,11 @@ function attach(onDone) {
     canvas.removeEventListener("pointerup", up);
     canvas.removeEventListener("pointercancel", up);
     canvas.removeEventListener("pointerdown", onCorner);
-    $("calib-bar").removeEventListener("click", onNudge);
+    stopRepeat();
+    $("calib-bar").removeEventListener("pointerdown", onNudge);
+    window.removeEventListener("pointerup", stopRepeat);
+    window.removeEventListener("pointercancel", stopRepeat);
+    $("calib-lock").removeEventListener("click", onLock);
     $("calib-reset").removeEventListener("click", onReset);
     $("calib-hide").removeEventListener("click", onHide);
     $("calib-done").removeEventListener("click", onSave);
