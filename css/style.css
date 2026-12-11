@@ -46,8 +46,13 @@ html, body {
 }
 
 .screen.fullscreen {
+  /* 100lvh = the full screen height even behind Safari's toolbar, so the
+     background and dots reach the very bottom instead of leaving a band. */
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100lvh;
   padding: 0;
   max-width: none;
   background: #000;
@@ -144,6 +149,11 @@ textarea { min-height: 6em; margin-top: 8px; }
 
 .calib-help {
   position: absolute;
+  z-index: 1;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(11, 13, 18, 0.85);
+  transition: opacity 0.4s;
   top: calc(var(--sat) + 12px);
   left: calc(var(--sal) + 16px);
   right: calc(var(--sar) + 16px);

@@ -6,8 +6,11 @@ import { holePositions, cardToScreen, pitchPx } from "./geometry.js";
 // already scaled so drawing happens in CSS px.
 export function fitCanvas(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  // Size to the full-screen section (which reaches behind Safari's toolbar),
+  // not window.innerHeight (which stops above it).
+  const box = canvas.parentElement.getBoundingClientRect();
+  const w = Math.round(box.width) || window.innerWidth;
+  const h = Math.round(box.height) || window.innerHeight;
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   canvas.style.width = w + "px";

@@ -97,6 +97,7 @@ function attach(onDone) {
   };
 
   const down = (e) => {
+    $("calib-help").hidden = true;
     if (locked) return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -214,6 +215,10 @@ function attach(onDone) {
     draw();
   };
 
+  // The help text goes away on the first touch anywhere, or after 8 seconds.
+  const hideHelp = () => ($("calib-help").hidden = true);
+  const helpTimer = setTimeout(hideHelp, 8000);
+  $("calib-bar").addEventListener("pointerdown", hideHelp);
   $("calib-bar").addEventListener("pointerdown", onNudge);
   window.addEventListener("pointerup", stopRepeat);
   window.addEventListener("pointercancel", stopRepeat);
@@ -232,6 +237,8 @@ function attach(onDone) {
     canvas.removeEventListener("pointercancel", up);
     $("calib-show").removeEventListener("click", onShow);
     stopRepeat();
+    clearTimeout(helpTimer);
+    $("calib-bar").removeEventListener("pointerdown", hideHelp);
     $("calib-bar").removeEventListener("pointerdown", onNudge);
     window.removeEventListener("pointerup", stopRepeat);
     window.removeEventListener("pointercancel", stopRepeat);
