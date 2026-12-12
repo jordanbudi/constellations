@@ -116,7 +116,9 @@ js/
 - **Change a glyph:** edit its 7 rows in `glyphs.js` (`#` lit, `.` dark).
 - **Add a setting:** add a default to `DEFAULT_SETTINGS` in `storage.js`, add a
   row to `FIELDS` in `screens/settings.js`, then read it from
-  `store.load().settings` wherever you need it.
+  `store.load().settings` wherever you need it. Give the row `help: "..."` for
+  a line of explanation, and `when: (s) => ...` to grey it out when another
+  choice makes it irrelevant.
 - **Add a mode:** add a tab button in `index.html` (`data-mode="yourmode"`),
   write a `yourmode(panel)` function in `screens/home.js` that ends by calling
   `perform(pattern)`, and add it to the lookup in `renderPanel()`.
