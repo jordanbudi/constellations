@@ -20,6 +20,16 @@ const FIELDS = [
   { key: "fadeOutSec", label: "Fade-out length", type: "range", min: 0.25, max: 5, step: 0.25, unit: "s" },
   { key: "showGuideOnFirstTap", label: "First tap shows the card outline", type: "check" },
 
+  { section: "Card outline", note: "Tip: \"Edge only\" draws a thin line exactly on the card's edge. Once the card is lined up it covers the line, and if the card slips you'll see the line peek out." },
+  { key: "guideStyle", label: "Style", type: "select", options: [["fill", "Grey card"], ["edge", "Edge only"]] },
+  { key: "guideOpacity", label: "Strength", type: "range", min: 0.05, max: 1, step: 0.05, unit: "" },
+  { key: "guideKeep", label: "After the card goes down", type: "select", options: [
+      ["never", "Disappear"],
+      ["for", "Stay for a while"],
+      ["until", "Stay until the reveal"],
+    ] },
+  { key: "guideStaySec", label: "Stay for", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s" },
+
   { section: "Background", custom: "background" },
 
   { section: "Cleanup", note: "What happens after the reveal. iPhone doesn't let a web app close itself. With your home-screen screenshot as the background, \"Stay\" already looks like your home screen; when nobody's looking, swipe up and the real home screen replaces an identical picture." },

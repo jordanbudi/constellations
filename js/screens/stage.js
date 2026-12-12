@@ -2,8 +2,9 @@
 // screenshot, painted on the page, see background.js) with a transparent
 // canvas on top.
 //   1st tap   → grey card outline appears so you can place the card
-//   2nd touch → outline disappears: the spectator just sees the screen
-//               through every hole, nothing grey or black
+//   2nd touch → outline disappears (or stays a while / until the reveal,
+//               Settings → Card outline), then the spectator just sees the
+//               screen through every hole
 //   delay     → the reveal (black card shape + lit dots) appears, instantly
 //               or with a fade (Settings → Reveal appears)
 //   stay lit  → then the reveal vanishes, instantly or with a fade
@@ -75,7 +76,14 @@ function onTap() {
     drawCardOutline(ctx, state, "guide");
   } else if (run.phase === "guide") {
     run.phase = "waiting";
-    clear(ctx, true); // background only, so every hole shows light
+    // The outline can stay a while (or until the reveal) to help keep the
+    // card lined up: Settings → Card outline.
+    const s = state.settings;
+    if (s.guideKeep === "never") clear(ctx, true); // background only: every hole shows light
+    else if (s.guideKeep === "for") {
+      const r = run;
+      r.timers.push(setTimeout(() => r.phase === "waiting" && clear(ctx, true), s.guideStaySec * 1000));
+    } // "until": left as is; the reveal draws over it
     startSequence(state);
   }
   // Touches during the reveal are ignored so the card can't break it.

@@ -115,10 +115,17 @@ export function drawCardOutline(ctx, state, style = "guide") {
     ctx.closePath();
     ctx.fill();
   } else {
-    ctx.fillStyle = "#3a3a3a";
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#5a5a5a";
+    // Stage guide. Settings: guideStyle "fill" (grey card) or "edge" (just a
+    // thin line on the card's edge, which the card hides once it's lined up
+    // and which peeks out if it slips), and guideOpacity.
+    const st = state.settings;
+    ctx.globalAlpha = st.guideOpacity ?? 1;
+    if (st.guideStyle !== "edge") {
+      ctx.fillStyle = "#3a3a3a";
+      ctx.fill();
+    }
+    ctx.lineWidth = st.guideStyle === "edge" ? 3 : 2;
+    ctx.strokeStyle = st.guideStyle === "edge" ? "#9a9a9a" : "#5a5a5a";
     ctx.stroke();
   }
   ctx.restore();

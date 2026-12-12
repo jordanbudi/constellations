@@ -24,7 +24,9 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 4. **Perform.** Pick a mode and tap what to reveal. The screen goes to the stage:
    - 1st tap: a grey card outline appears. Place the card on it.
    - When the card touches down, the outline disappears, so the spectator
-     sees light through every hole.
+     sees light through every hole. Settings → Card outline can keep it for a
+     few seconds or until the reveal, make it fainter, or draw only the
+     card's edge (hidden by the card when lined up).
    - After the delay, the reveal (black card shape + lit dots) appears, stays
      lit, then disappears. Both are instant by default; either can fade
      instead (Settings → Timing).
