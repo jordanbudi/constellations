@@ -10,25 +10,40 @@ import { APP_VERSION } from "../version.js";
 
 const $ = (id) => document.getElementById(id);
 
+// Each field can have:
+//   help  – one line of explanation shown under it
+//   when  – (settings) => true if the field matters right now; otherwise it is
+//           greyed out (e.g. fade length only matters when "Fade in" is chosen)
 const FIELDS = [
   { section: "Timing" },
-  { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s" },
-  { key: "revealIn", label: "Reveal appears", type: "select", options: [["appear", "Instantly"], ["fade", "Fade in"]] },
-  { key: "fadeInSec", label: "Fade-in length", type: "range", min: 0.25, max: 5, step: 0.25, unit: "s" },
-  { key: "holdSec", label: "Stay lit", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s" },
+  { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s",
+    help: "Counted from the moment the card touches the screen." },
+  { key: "revealIn", label: "Reveal appears", type: "select", options: [["appear", "Instantly"], ["fade", "Fade in"]],
+    help: "Instantly reads as the stars switching on; a fade feels more like a slow glow." },
+  { key: "fadeInSec", label: "Fade-in length", type: "range", min: 0.25, max: 5, step: 0.25, unit: "s",
+    when: (s) => s.revealIn === "fade", help: "Only used when the reveal fades in." },
+  { key: "holdSec", label: "Stay lit", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s",
+    help: "How long the stars stay on before they go away." },
   { key: "revealOut", label: "Reveal goes away", type: "select", options: [["vanish", "Instantly"], ["fade", "Fade out"]] },
-  { key: "fadeOutSec", label: "Fade-out length", type: "range", min: 0.25, max: 5, step: 0.25, unit: "s" },
-  { key: "showGuideOnFirstTap", label: "First tap shows the card outline", type: "check" },
+  { key: "fadeOutSec", label: "Fade-out length", type: "range", min: 0.25, max: 5, step: 0.25, unit: "s",
+    when: (s) => s.revealOut === "fade", help: "Only used when the reveal fades out." },
 
-  { section: "Card outline", note: "Tip: \"Edge only\" draws a thin line exactly on the card's edge. Once the card is lined up it covers the line, and if the card slips you'll see the line peek out." },
-  { key: "guideStyle", label: "Style", type: "select", options: [["fill", "Grey card"], ["edge", "Edge only"]] },
-  { key: "guideOpacity", label: "Strength", type: "range", min: 0.05, max: 1, step: 0.05, unit: "" },
+  { section: "Card outline", note: "The guide that shows where to put the card." },
+  { key: "showGuideOnFirstTap", label: "First tap shows the card outline", type: "check",
+    help: "Off: the screen stays blank and your first touch starts the countdown." },
+  { key: "guideStyle", label: "Style", type: "select", options: [["fill", "Grey card"], ["edge", "Edge only"]],
+    when: (s) => s.showGuideOnFirstTap,
+    help: "Edge only: a thin line on the card's edge. The card covers it when lined up; if the card slips you'll see it peek out." },
+  { key: "guideOpacity", label: "Strength", type: "range", min: 0.05, max: 1, step: 0.05, unit: "",
+    when: (s) => s.showGuideOnFirstTap, help: "Lower is fainter: easier for you to see up close than for the spectator." },
   { key: "guideKeep", label: "After the card goes down", type: "select", options: [
       ["never", "Disappear"],
       ["for", "Stay for a while"],
       ["until", "Stay until the reveal"],
-    ] },
-  { key: "guideStaySec", label: "Stay for", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s" },
+    ], when: (s) => s.showGuideOnFirstTap,
+    help: "Keeping it helps you hold the card in place; with Grey card, the grey shows through the holes." },
+  { key: "guideStaySec", label: "Stay for", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s",
+    when: (s) => s.showGuideOnFirstTap && s.guideKeep === "for", help: "Only used with \"Stay for a while\"." },
 
   { section: "Background", custom: "background" },
 
@@ -38,15 +53,20 @@ const FIELDS = [
       ["auto", "Open a page after a delay"],
       ["hold", "Open a page when I hold bottom-left"],
     ] },
-  { key: "cleanupDelaySec", label: "Delay before opening the page", type: "range", min: 0, max: 30, step: 0.5, unit: "s" },
-  { key: "redirectUrl", label: "Page to open", type: "url" },
+  { key: "cleanupDelaySec", label: "Delay before opening the page", type: "range", min: 0, max: 30, step: 0.5, unit: "s",
+    when: (s) => s.cleanup === "auto", help: "Counted from when the stars go away." },
+  { key: "redirectUrl", label: "Page to open", type: "url",
+    when: (s) => s.cleanup !== "stay", help: "Any web address, e.g. a blank Google search." },
 
   { section: "Look" },
-  { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×" },
+  { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×",
+    help: "Bigger dots forgive small alignment errors but can light the edges of nearby decoy holes." },
   { key: "dotColor", label: "Dot colour", type: "color" },
-  { key: "glow", label: "Soft glow", type: "check" },
-  { key: "patchInset", label: "Trim black reveal card in from edge", type: "range", min: 0, max: 20, step: 1, unit: "px" },
-  { key: "mirror", label: "Mirror (card placed face-down)", type: "check" },
+  { key: "glow", label: "Soft glow", type: "check", help: "A slight halo around each dot so the holes look like they shine." },
+  { key: "patchInset", label: "Trim black reveal card in from edge", type: "range", min: 0, max: 20, step: 1, unit: "px",
+    help: "Raise this if black shows around the real card during the reveal. The dots don't move." },
+  { key: "mirror", label: "Mirror (card placed face-down)", type: "check",
+    help: "Only if you lay the card on the screen back-side up." },
 ];
 
 const GEO_FIELDS = [
@@ -107,6 +127,21 @@ function renderSettings() {
   form.innerHTML = "";
   const s = store.load().settings;
 
+  // Rows with a `when` rule, re-checked after every change.
+  const dependent = [];
+  const refresh = () => {
+    const cur = store.load().settings;
+    for (const { row, controls, f } of dependent) {
+      const on = f.when(cur);
+      row.classList.toggle("disabled", !on);
+      controls.forEach((c) => (c.disabled = !on));
+    }
+  };
+  const save = (key, value) => {
+    store.update((st) => (st.settings[key] = value));
+    refresh();
+  };
+
   for (const f of FIELDS) {
     if (f.section) {
       const h = document.createElement("h3");
@@ -133,7 +168,7 @@ function renderSettings() {
       out.textContent = s[f.key] + f.unit;
       input.oninput = () => {
         out.textContent = input.value + f.unit;
-        store.update((st) => (st.settings[f.key] = +input.value));
+        save(f.key, +input.value);
       };
       row.append(name, out, input);
     } else if (f.type === "select") {
@@ -145,19 +180,27 @@ function renderSettings() {
         o.selected = s[f.key] === value;
         sel.append(o);
       }
-      sel.onchange = () => store.update((st) => (st.settings[f.key] = sel.value));
+      sel.onchange = () => save(f.key, sel.value);
       row.append(name, sel);
     } else if (f.type === "check") {
       Object.assign(input, { type: "checkbox", checked: !!s[f.key] });
-      input.onchange = () => store.update((st) => (st.settings[f.key] = input.checked));
+      input.onchange = () => save(f.key, input.checked);
       row.append(input, name);
     } else {
       Object.assign(input, { type: f.type === "url" ? "url" : f.type, value: s[f.key] });
-      input.onchange = () => store.update((st) => (st.settings[f.key] = input.value));
+      input.onchange = () => save(f.key, input.value);
       row.append(name, input);
     }
+    if (f.help) {
+      const h = document.createElement("small");
+      h.className = "field-help";
+      h.textContent = f.help;
+      row.append(h);
+    }
+    if (f.when) dependent.push({ row, f, controls: [...row.querySelectorAll("input, select")] });
     form.append(row);
   }
+  refresh();
 }
 
 // Three tiles: Black, White, Custom image (tap Custom to upload).
