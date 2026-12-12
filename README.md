@@ -53,6 +53,13 @@ black card-shaped patch sits under the card so the decoy holes stay dark. It's
 trimmed a few px in from the card edge (Settings → Look) so it never peeks out
 around the real card.
 
+**Cleanup** (Settings → Cleanup): what happens after the reveal. iPhone won't
+let a web app close or minimise itself, so the options are: stay on the
+background (default; with your home-screen screenshot it already looks like
+your home screen, and swiping up later swaps in the real one almost
+invisibly), open a page after a delay, or open a page when you press and hold
+the bottom-left corner.
+
 **Backup:** Safari and the home-screen app keep separate storage on iPhone. Use
 Settings → Backup → Copy in one, and Paste in the other. (The background image
 isn't in the backup, so upload it again in each.)

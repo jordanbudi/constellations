@@ -16,7 +16,13 @@ export const DEFAULT_SETTINGS = {
   holdSec: 3, // how long the reveal stays
   revealOut: "vanish", // "vanish" (instant) or "fade"
   fadeOutSec: 1, // fade length when revealOut is "fade"
-  redirect: false, // after the reveal, open redirectUrl
+  // Cleanup after the reveal (iOS won't let a web app close itself, so these
+  // are the ways to get off the trick screen):
+  //   "stay"  – stay on the background (your home-screen screenshot)
+  //   "auto"  – open redirectUrl cleanupDelaySec after the reveal ends
+  //   "hold"  – open redirectUrl when you press and hold the bottom-left corner
+  cleanup: "stay",
+  cleanupDelaySec: 3,
   redirectUrl: "https://www.google.com/",
   showGuideOnFirstTap: true, // first tap shows the card outline for placement
   dotScale: 1.0, // lit dot diameter as a fraction of hole spacing × 0.6
@@ -49,6 +55,14 @@ export function load() {
       if (saved.geometryVersion !== GEOMETRY_VERSION) {
         saved.geometry = structuredClone(DEFAULT_GEOMETRY);
         saved.geometryVersion = GEOMETRY_VERSION;
+      }
+      // Older versions had a single "redirect" on/off switch.
+      if (saved.settings && "redirect" in saved.settings) {
+        if (saved.settings.redirect && !saved.settings.cleanup) {
+          saved.settings.cleanup = "auto";
+          saved.settings.cleanupDelaySec = 0;
+        }
+        delete saved.settings.redirect;
       }
       cache = {
         ...base,

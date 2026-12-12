@@ -1,4 +1,4 @@
-// Settings: timings, background, redirect, look, card geometry, backup.
+// Settings: timings, background, cleanup, look, card geometry, backup.
 // Every change saves immediately; there is no Save button to forget.
 //
 // To add a setting: add a default in storage.js (DEFAULT_SETTINGS) and a row
@@ -22,8 +22,13 @@ const FIELDS = [
 
   { section: "Background", custom: "background" },
 
-  { section: "After the reveal" },
-  { key: "redirect", label: "Open a page after the reveal", type: "check" },
+  { section: "Cleanup", note: "What happens after the reveal. iPhone doesn't let a web app close itself. With your home-screen screenshot as the background, \"Stay\" already looks like your home screen; when nobody's looking, swipe up and the real home screen replaces an identical picture." },
+  { key: "cleanup", label: "After the reveal", type: "select", options: [
+      ["stay", "Stay on background"],
+      ["auto", "Open a page after a delay"],
+      ["hold", "Open a page when I hold bottom-left"],
+    ] },
+  { key: "cleanupDelaySec", label: "Delay before opening the page", type: "range", min: 0, max: 30, step: 0.5, unit: "s" },
   { key: "redirectUrl", label: "Page to open", type: "url" },
 
   { section: "Look" },
@@ -98,6 +103,12 @@ function renderSettings() {
       h.textContent = f.section;
       form.append(h);
       if (f.custom === "background") form.append(backgroundPicker(s));
+      if (f.note) {
+        const n = document.createElement("p");
+        n.className = "hint";
+        n.textContent = f.note;
+        form.append(n);
+      }
       continue;
     }
     const row = document.createElement("label");

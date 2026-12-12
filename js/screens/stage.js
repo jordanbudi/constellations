@@ -8,7 +8,8 @@
 //               or with a fade (Settings → Reveal appears)
 //   stay lit  → then the reveal vanishes, instantly or with a fade
 //               (Settings → Reveal goes away)
-//   then      → just the background again, or the redirect page if turned on
+//   cleanup   → stay on the background, or open a page after a delay, or open
+//               it when you hold the bottom-left corner (Settings → Cleanup)
 //
 // To leave: tap the invisible button in the bottom-left corner (any time), or
 // press and hold for 1.5 s before the first tap or after the reveal.
@@ -127,7 +128,9 @@ function tween(r, seconds, from, to, paint, done) {
 function finish(r, s) {
   r.phase = "done";
   clear(ctx, true);
-  if (s.redirect && s.redirectUrl) location.replace(s.redirectUrl);
+  if (s.cleanup === "auto" && s.redirectUrl) {
+    r.timers.push(setTimeout(() => location.replace(s.redirectUrl), s.cleanupDelaySec * 1000));
+  }
 }
 
 function drawMessage(text) {
@@ -183,7 +186,13 @@ function attachInput(r) {
       onTap(); // starts the countdown right away
       return;
     }
-    if (canExit()) holdTimer = setTimeout(exit, EXIT_HOLD_MS);
+    if (canExit()) {
+      // Cleanup "hold": after the reveal, holding the bottom-left corner opens
+      // the page instead of going back to the app.
+      const s = store.load().settings;
+      const cleanupHold = r.phase === "done" && cornerStart && s.cleanup === "hold" && s.redirectUrl;
+      holdTimer = setTimeout(cleanupHold ? () => location.replace(s.redirectUrl) : exit, EXIT_HOLD_MS);
+    }
   };
   const up = (e) => {
     e.preventDefault();
