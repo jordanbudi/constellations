@@ -4,12 +4,13 @@
 //   Numbers   tap two digits (00–99)
 //   ESP       tap a symbol
 //   Initials  tap one or two letters (one letter → tap "Show")
+//   Signs     tap a star sign, or a birthday month then day
 //   Routines  tap a saved custom routine
 
 import * as store from "../storage.js";
 import { perform } from "../nav.js";
 import {
-  VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, makePattern,
+  VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, SIGNS, SIGN_ORDER, signForDate, makePattern,
 } from "../glyphs.js";
 
 let mode = "cards";
@@ -33,7 +34,7 @@ function renderPanel() {
   for (const b of $("mode-tabs").children) b.classList.toggle("active", b.dataset.mode === mode);
   const panel = $("mode-panel");
   panel.innerHTML = "";
-  ({ cards, numbers, esp, initials, routines })[mode](panel);
+  ({ cards, numbers, esp, initials, signs, routines })[mode](panel);
 }
 
 function button(label, onClick, cls = "") {
@@ -140,6 +141,56 @@ function initials(panel) {
     })
   );
   panel.append(st, g, row);
+}
+
+// Star sign: zodiac glyph on top, its constellation's stars below.
+function signs(panel) {
+  let byBirthday = false;
+  const st = status("");
+  const body = document.createElement("div");
+  const toggle = document.createElement("div");
+  toggle.className = "row";
+  const signBtn = button("By sign", () => ((byBirthday = false), draw()));
+  const bdayBtn = button("By birthday", () => ((byBirthday = true), draw()));
+  toggle.append(signBtn, bdayBtn);
+
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  function draw() {
+    signBtn.classList.toggle("selected", !byBirthday);
+    bdayBtn.classList.toggle("selected", byBirthday);
+    body.innerHTML = "";
+    if (!byBirthday) {
+      st.textContent = "Tap their sign";
+      const g = grid(4, "signs");
+      for (const k of SIGN_ORDER) {
+        const b = button("", () => perform(makePattern.sign(k)));
+        b.innerHTML = `${SIGNS[k].symbol}<small>${SIGNS[k].name}</small>`;
+        g.append(b);
+      }
+      body.append(g);
+      return;
+    }
+    st.textContent = "Tap their birth month";
+    const months = grid(4);
+    MONTHS.forEach((m, i) =>
+      months.append(
+        button(m, () => {
+          st.textContent = `${m} … tap the day`;
+          const days = grid(7);
+          for (let d = 1; d <= DAYS[i]; d++) {
+            days.append(button(String(d), () => perform(makePattern.sign(signForDate(i + 1, d)))));
+          }
+          body.innerHTML = "";
+          body.append(days, button("‹ Months", draw));
+        })
+      )
+    );
+    body.append(months);
+  }
+  draw();
+  panel.append(toggle, st, body);
 }
 
 function routines(panel) {

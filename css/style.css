@@ -120,8 +120,8 @@ textarea { min-height: 6em; margin-top: 8px; }
 
 /* ---- home ---- */
 
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0 12px; }
-.tabs button { border-radius: 999px; padding: 0 2px; font-size: 0.8rem; min-width: 0; }
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 4px 0 12px; }
+.tabs button { border-radius: 999px; padding: 0 2px; font-size: 0.72rem; min-width: 0; }
 .tabs button.active { background: var(--accent); color: #0b0d12; border-color: var(--accent); }
 
 .pick-status { color: var(--muted); min-height: 1.4em; margin: 4px 0 10px; }
@@ -234,3 +234,5 @@ html:has(.screen.fullscreen:not([hidden])) body {
   min-height: var(--stage-h);
   /* No overflow:hidden here: that would clip the page back to the short height. */
 }
+.pick-grid.signs button { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 1.5rem; line-height: 1; }
+.pick-grid.signs button small { font-size: 0.6rem; color: var(--muted); }

@@ -115,3 +115,103 @@ export const makePattern = {
   esp: (key) => patternFrom(ESP[key].rows, null),
   initials: (first, second) => patternFrom(first ? CHARS[first] : null, second ? CHARS[second] : null),
 };
+
+// ---- Star signs -------------------------------------------------------------
+// Top grid: the zodiac glyph (the symbol people recognise from horoscopes).
+// Bottom grid: a simplified version of that sign's real constellation, so you
+// can say "and down here are your actual stars".
+// `stars` is a list of [row, col] dots on the 7×7 bottom grid.
+// `from` is the first day of the sign as [month, day] (tropical zodiac).
+
+export const SIGNS = {
+  aries: {
+    name: "Aries", symbol: "♈", from: [3, 21],
+    rows: [".##.##.", "#..#..#", "#..#..#", "...#...", "...#...", "...#...", "...#..."],
+    stars: [[2, 0], [2, 3], [3, 5], [4, 6]],
+  },
+  taurus: {
+    name: "Taurus", symbol: "♉", from: [4, 20],
+    rows: ["#.....#", ".#...#.", "..###..", ".#...#.", ".#...#.", ".#...#.", "..###.."],
+    stars: [[0, 0], [1, 1], [2, 2], [3, 3], [2, 4], [1, 5], [0, 6], [5, 6]],
+  },
+  gemini: {
+    name: "Gemini", symbol: "♊", from: [5, 21],
+    rows: ["#######", ".#...#.", ".#...#.", ".#...#.", ".#...#.", ".#...#.", "#######"],
+    stars: [[0, 1], [0, 4], [2, 1], [2, 5], [4, 1], [4, 5], [6, 2], [6, 6]],
+  },
+  cancer: {
+    name: "Cancer", symbol: "♋", from: [6, 21],
+    rows: ["..####.", "##....#", "##.....", ".......", ".....##", "#....##", ".####.."],
+    stars: [[0, 3], [2, 3], [3, 3], [5, 1], [6, 5]],
+  },
+  leo: {
+    name: "Leo", symbol: "♌", from: [7, 23],
+    rows: ["..###..", ".#...#.", ".#...#.", "..#..#.", "###..#.", "#.#..#.", "###...#"],
+    stars: [[0, 2], [0, 1], [1, 0], [2, 1], [3, 2], [4, 2], [2, 4], [3, 6], [4, 6]],
+  },
+  virgo: {
+    name: "Virgo", symbol: "♍", from: [8, 23],
+    rows: ["##.#...", "#.#.#..", "#.#.#.#", "#.#.###", "#.#.#.#", "#.#.##.", "....#.."],
+    stars: [[0, 0], [1, 2], [2, 3], [2, 5], [3, 2], [4, 4], [5, 6], [6, 3]],
+  },
+  libra: {
+    name: "Libra", symbol: "♎", from: [9, 23],
+    rows: ["..###..", ".#...#.", ".#...#.", "##...##", ".......", "#######", "......."],
+    stars: [[1, 3], [3, 1], [3, 5], [5, 1], [6, 4]],
+  },
+  scorpio: {
+    name: "Scorpio", symbol: "♏", from: [10, 23],
+    rows: ["##.#...", "#.#.#..", "#.#.#..", "#.#.#..", "#.#.#.#", "#.#..##", "....###"],
+    stars: [[0, 6], [1, 6], [2, 5], [3, 4], [4, 4], [5, 3], [6, 2], [6, 1], [5, 0]],
+  },
+  sagittarius: {
+    name: "Sagittarius", symbol: "♐", from: [11, 22],
+    rows: ["...####", ".....##", "....#.#", "#..#...", ".##....", ".##....", "#..#..."],
+    stars: [[2, 2], [3, 1], [3, 3], [5, 1], [5, 3], [4, 5], [6, 4]],
+  },
+  capricorn: {
+    name: "Capricorn", symbol: "♑", from: [12, 22],
+    rows: ["#...#..", ".#.#.#.", "..#..#.", "..#..#.", "..#..##", "..#.#.#", "..#..#."],
+    stars: [[1, 0], [1, 3], [1, 6], [2, 1], [3, 2], [4, 3], [3, 5], [2, 6]],
+  },
+  aquarius: {
+    name: "Aquarius", symbol: "♒", from: [1, 20],
+    rows: [".......", "..#...#", ".#.#.#.", "#...#..", "..#...#", ".#.#.#.", "#...#.."],
+    stars: [[0, 1], [1, 2], [1, 4], [2, 5], [3, 3], [4, 2], [5, 4], [6, 6]],
+  },
+  pisces: {
+    name: "Pisces", symbol: "♓", from: [2, 19],
+    rows: ["#.....#", ".#...#.", ".#...#.", "#######", ".#...#.", ".#...#.", "#.....#"],
+    stars: [[6, 3], [5, 2], [4, 2], [2, 1], [0, 1], [5, 4], [4, 5], [3, 6], [2, 6]],
+  },
+};
+export const SIGN_ORDER = [
+  "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+  "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
+];
+
+// Star sign for a birthday (month 1–12, day 1–31).
+export function signForDate(month, day) {
+  // Walk backwards through the year: the last sign whose start is on or
+  // before the date. Capricorn wraps across New Year.
+  const md = month * 100 + day;
+  let best = "capricorn";
+  let bestStart = -1;
+  for (const k of SIGN_ORDER) {
+    const [m, d] = SIGNS[k].from;
+    const start = m * 100 + d;
+    if (start <= md && start > bestStart) {
+      best = k;
+      bestStart = start;
+    }
+  }
+  return best;
+}
+
+function starsToRows(stars) {
+  const grid = Array.from({ length: 7 }, () => new Array(7).fill("."));
+  for (const [r, c] of stars) grid[r][c] = "#";
+  return grid.map((r) => r.join(""));
+}
+
+makePattern.sign = (key) => patternFrom(SIGNS[key].rows, starsToRows(SIGNS[key].stars));

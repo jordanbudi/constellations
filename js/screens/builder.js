@@ -5,7 +5,7 @@
 import * as store from "../storage.js";
 import { perform } from "../nav.js";
 import { holePositions, HOLES_PER_GRID } from "../geometry.js";
-import { VALUES, SUITS, ESP, CHARS, emptyPattern, makePattern } from "../glyphs.js";
+import { VALUES, SUITS, ESP, CHARS, SIGNS, emptyPattern, makePattern } from "../glyphs.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -37,6 +37,48 @@ export function initBuilder() {
   });
   $("builder-preview").addEventListener("click", () => perform([...pattern]));
   $("builder-save").addEventListener("click", saveRoutine);
+  $("routines-export").addEventListener("click", exportRoutines);
+  $("routines-import").addEventListener("click", importRoutines);
+}
+
+// Routines are shared as a short text: a "constellations-routines" header
+// plus each routine's name and its 98 dots as a string of 0s and 1s.
+async function exportRoutines() {
+  const list = store.load().routines.map((r) => ({
+    name: r.name,
+    dots: r.pattern.map((b) => (b ? "1" : "0")).join(""),
+  }));
+  const text = JSON.stringify({ "constellations-routines": 1, routines: list });
+  $("routines-text").value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    $("routines-export").textContent = `Copied ${list.length} ✓`;
+  } catch {
+    $("routines-export").textContent = "Select the text below and copy";
+  }
+}
+
+function importRoutines() {
+  let data;
+  try {
+    data = JSON.parse($("routines-text").value);
+  } catch {
+    $("routines-import").textContent = "That isn't routine text";
+    return;
+  }
+  const incoming = (data.routines || []).filter((r) => typeof r.dots === "string" && r.dots.length === 98);
+  let added = 0;
+  store.update((s) => {
+    for (const r of incoming) {
+      const pattern = [...r.dots].map((c) => c === "1");
+      const dup = s.routines.some((x) => x.name === r.name && x.pattern.join() === pattern.join());
+      if (dup) continue;
+      s.routines.push({ id: Date.now().toString(36) + added, name: String(r.name || "Shared"), pattern });
+      added++;
+    }
+  });
+  $("routines-import").textContent = `Added ${added} ✓`;
+  renderList();
 }
 
 export function showBuilder() {
@@ -101,6 +143,8 @@ export function parseSeed(raw) {
     const [a, b] = t.slice(2).replace(/[^A-Z]/g, "");
     return a ? makePattern.initials(a, b) : null;
   }
+  const signKey = Object.keys(SIGNS).find((k) => k.toUpperCase() === t);
+  if (signKey) return makePattern.sign(signKey);
   const espKey = Object.keys(ESP).find((k) => k.toUpperCase() === t);
   if (espKey) return makePattern.esp(espKey);
   if (/^\d{1,2}$/.test(t)) return makePattern.number(+t);

@@ -28,6 +28,7 @@
       <button data-mode="numbers">Numbers</button>
       <button data-mode="esp">ESP</button>
       <button data-mode="initials">Initials</button>
+      <button data-mode="signs">Signs</button>
       <button data-mode="routines">Routines</button>
     </nav>
 
@@ -90,7 +91,7 @@
     </div>
     <div class="builder-controls">
       <div class="row">
-        <input id="builder-seed" placeholder="Start from: QH, 42, JB, star…" autocapitalize="characters">
+        <input id="builder-seed" placeholder="Start from: QH, 42, JB, star, leo…" autocapitalize="characters">
         <button id="builder-load">Load</button>
       </div>
       <div class="row">
@@ -106,6 +107,14 @@
     </div>
     <h3>Saved routines</h3>
     <ul id="builder-list" class="list"></ul>
+
+    <h3>Share routines</h3>
+    <p class="hint">Copy just your routines to send to someone. Pasting adds them to theirs and leaves their calibration and settings alone.</p>
+    <div class="row">
+      <button id="routines-export">Copy routines</button>
+      <button id="routines-import">Add pasted routines</button>
+    </div>
+    <textarea id="routines-text" rows="3" placeholder="Routine text appears here, or paste some in"></textarea>
   </section>
 
   <!-- SETTINGS -->
@@ -122,7 +131,7 @@
     <button id="geometry-reset">Reset geometry to defaults</button>
 
     <h3>Backup</h3>
-    <p class="hint">Copy everything (calibration, settings, routines) to move it between Safari and the home-screen app.</p>
+    <p class="hint">Copy everything (calibration, settings, routines) to move it between Safari and the home-screen app on this phone. To give routines to someone else, use Builder → Share routines instead, so their calibration isn't replaced.</p>
     <div class="row">
       <button id="backup-export">Copy backup</button>
       <button id="backup-import">Paste backup</button>

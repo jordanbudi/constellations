@@ -39,12 +39,18 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 | Numbers | first digit | second digit | tap two digits |
 | ESP | symbol | (dark) | tap symbol |
 | Initials | first letter | second letter | tap two letters, or one + Show |
+| Signs | zodiac glyph (♈…♓) | that sign's constellation | tap a sign, or birth month then day |
 | Routines | your design | your design | tap a saved routine |
 
 **Builder:** tap any dot to turn it on or off (no drawing). You can start from a
 built-in reveal by typing `QH`, `10S`, `42`, `star` or `JB` (`i:JS` forces
 initials J S rather than the Jack of Spades), then change dots and save it as a
 routine.
+
+**Sharing routines:** Builder → Share routines copies just your routines as
+text. Whoever pastes it gets them added to their own list; their calibration
+and settings aren't touched. (Settings → Backup copies everything, for moving
+between Safari and the home-screen app on one phone.)
 
 **Background:** Settings → Background picks what the phone shows around the
 card: black, white, or your own image, such as a screenshot of your home screen
