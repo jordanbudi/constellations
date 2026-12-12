@@ -87,14 +87,14 @@ js/version.js           version label shown in Settings (bump after edits)
 manifest.webmanifest    home-screen app name/icon
 js/
   app.js                router: maps #home, #stage, #test, #calibrate, #builder, #settings to screens
-  nav.js                perform(pattern, label): sends a pattern to the stage (via the confirm sheet if that setting is on)
+  nav.js                perform(pattern, label): sends a pattern to the stage
   geometry.js           WHERE the holes are on the card, and card→screen maths
   glyphs.js             WHAT each reveal looks like (7×7 dot pictures) + pattern helpers
   storage.js            saved data (localStorage) and default settings
   background.js         background image (IndexedDB) and how it's applied
   render.js             canvas drawing: dots, outline, black card patch
   screens/
-    home.js             mode tabs, pickers and the ★ force buttons
+    home.js             mode tabs, pickers, default forces and the "Ready to perform" button
     stage.js            performance sequence (taps, delay, fades, redirect)
     calibrate.js        drag/pinch/rotate + nudge buttons
     builder.js          tap-to-toggle editor and saved routines

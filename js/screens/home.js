@@ -1,12 +1,18 @@
-// Home: pick a mode, then pick what to reveal. Picking jumps straight to the
-// black stage screen, so the fewer taps the better:
+// Home: pick a mode, then pick what to reveal.
 //   Cards     tap a value, then a suit
 //   Numbers   tap two digits (00–99)
 //   ESP       tap a symbol
-//   Initials  tap one or two letters (one letter → tap "Show")
+//   Initials  tap one or two letters
 //   Signs     tap a star sign, or a birthday month then day
 //   Routines  tap a saved custom routine
-// A ★ button at the top of a picker is that mode's force (Settings → Forces).
+//
+// Two ways to finish (Settings → Picking → "Confirm before performing"):
+//   off  the last tap of a pick goes straight to the stage
+//   on   picks only select; the "Ready to perform with …" button at the
+//        bottom goes to the stage, and stays greyed out until the pick is
+//        complete. Re-tap anything to change it; no extra screen.
+// A default force (Settings → Default forces) starts pre-selected, so the
+// Ready button is live the moment you open that mode.
 
 import * as store from "../storage.js";
 import { perform } from "../nav.js";
@@ -31,34 +37,74 @@ export function showHome() {
   renderPanel();
 }
 
-function renderPanel() {
-  for (const b of $("mode-tabs").children) b.classList.toggle("active", b.dataset.mode === mode);
-  $("confirm").hidden = true;
-  const panel = $("mode-panel");
-  panel.innerHTML = "";
-  const f = force(mode);
-  if (f) panel.append(button(`★ ${f.label}`, () => perform(f.pattern, f.label), "force"));
-  ({ cards, numbers, esp, initials, signs, routines })[mode](panel);
+// ---- the Ready button ---------------------------------------------------------
+
+let ready = null; // { pattern, label } once a pick is complete
+let readyBtn = null;
+let confirmOn = false;
+
+// Called by each picker. `final` = this tap finishes the pick (with confirm
+// off, that's when we go to the stage).
+function choose(pattern, label, final = true) {
+  if (!confirmOn && final) return perform(pattern, label);
+  ready = pattern ? { pattern, label } : null;
+  paintReady();
 }
 
-// The force set in Settings → Forces for this mode, if any.
-function force(m) {
+function paintReady() {
+  if (!readyBtn) return;
+  readyBtn.disabled = !ready;
+  readyBtn.textContent = ready ? `Ready to perform with ${ready.label}` : "Ready to perform with …";
+}
+
+function renderPanel() {
+  for (const b of $("mode-tabs").children) b.classList.toggle("active", b.dataset.mode === mode);
   const s = store.load().settings;
+  confirmOn = !!s.confirmPick;
+  ready = null;
+  const panel = $("mode-panel");
+  panel.innerHTML = "";
+  const def = defaultFor(mode, s);
+  if (def) {
+    const p = document.createElement("p");
+    p.className = "default-force";
+    p.textContent = `Default force: ${def.label}`;
+    panel.append(p);
+  }
+  ({ cards, numbers, esp, initials, signs, routines })[mode](panel, def);
+  // The button shows when confirming, or when a default force is loaded
+  // (so the default is always one tap away).
+  readyBtn = null;
+  if (confirmOn || def) {
+    readyBtn = button("", () => ready && perform(ready.pattern, ready.label), "primary ready");
+    panel.append(readyBtn);
+    if (def) ready = { pattern: def.pattern, label: def.label };
+    paintReady();
+  }
+}
+
+// The default force set in Settings for this mode, if any.
+const signLabel = (k) => `${SIGNS[k].symbol} ${SIGNS[k].name}`;
+function defaultFor(m, s) {
   if (m === "cards" && s.forceCard) {
     const value = s.forceCard.slice(0, -1), suit = s.forceCard.slice(-1);
-    if (VALUE_ORDER.includes(value) && SUITS[suit]) return { label: value + SUITS[suit].symbol, pattern: makePattern.card(value, suit) };
+    if (VALUE_ORDER.includes(value) && SUITS[suit])
+      return { value, suit, label: value + SUITS[suit].symbol, pattern: makePattern.card(value, suit) };
   }
-  if (m === "numbers" && /^\d\d$/.test(s.forceNumber)) return { label: s.forceNumber, pattern: makePattern.number(+s.forceNumber) };
-  if (m === "esp" && ESP[s.forceEsp]) return { label: `${ESP[s.forceEsp].symbol} ${ESP[s.forceEsp].name}`, pattern: makePattern.esp(s.forceEsp) };
+  if (m === "numbers" && /^\d\d$/.test(s.forceNumber))
+    return { digits: [+s.forceNumber[0], +s.forceNumber[1]], label: s.forceNumber, pattern: makePattern.number(+s.forceNumber) };
+  if (m === "esp" && ESP[s.forceEsp])
+    return { key: s.forceEsp, label: `${ESP[s.forceEsp].symbol} ${ESP[s.forceEsp].name}`, pattern: makePattern.esp(s.forceEsp) };
   if (m === "initials" && /^[A-Z]{1,2}$/.test(s.forceInitials)) {
     const [a, b = null] = s.forceInitials;
-    return { label: s.forceInitials, pattern: makePattern.initials(a, b) };
+    return { letters: [a, b], label: s.forceInitials, pattern: makePattern.initials(a, b) };
   }
-  if (m === "signs" && SIGNS[s.forceSign]) return { label: signLabel(s.forceSign), pattern: makePattern.sign(s.forceSign) };
+  if (m === "signs" && SIGNS[s.forceSign])
+    return { key: s.forceSign, label: signLabel(s.forceSign), pattern: makePattern.sign(s.forceSign) };
   return null;
 }
 
-const signLabel = (k) => `${SIGNS[k].symbol} ${SIGNS[k].name}`;
+// ---- helpers ----------------------------------------------------------------
 
 function button(label, onClick, cls = "") {
   const b = document.createElement("button");
@@ -82,93 +128,119 @@ function status(text) {
   return p;
 }
 
+// Highlight the one button in `container` whose data-k is `key`.
+function mark(container, key) {
+  container.querySelectorAll("button").forEach((b) => b.classList.toggle("selected", b.dataset.k === key));
+}
+function keyed(label, key, onClick, cls) {
+  const b = button(label, onClick, cls);
+  b.dataset.k = key;
+  return b;
+}
+
 // ---- modes ------------------------------------------------------------------
 
-function cards(panel) {
-  let value = null;
-  const st = status("Tap a value, then a suit");
+function cards(panel, def) {
+  let value = def?.value ?? null;
+  let suit = def?.suit ?? null;
+  const st = status("");
   const values = grid(5);
-  for (const v of VALUE_ORDER) {
-    values.append(
-      button(v, (e) => {
-        value = v;
-        values.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
-        e.target.classList.add("selected");
-        st.textContent = `${v} of …`;
-      })
-    );
-  }
   const suits = grid(4, "big");
-  for (const s of SUIT_ORDER) {
-    suits.append(
-      button(SUITS[s].symbol, () => {
-        if (!value) return (st.textContent = "Pick a value first");
-        perform(makePattern.card(value, s), value + SUITS[s].symbol);
-      }, s === "H" || s === "D" ? "red" : "")
-    );
+  const update = () => {
+    mark(values, value);
+    mark(suits, suit);
+    st.textContent = value && suit ? `${value}${SUITS[suit].symbol}` : value ? `${value} of …` : "Tap a value, then a suit";
+  };
+  for (const v of VALUE_ORDER) {
+    values.append(keyed(v, v, () => {
+      value = v;
+      update();
+      if (suit && confirmOn) choose(makePattern.card(value, suit), value + SUITS[suit].symbol);
+    }));
   }
+  for (const s of SUIT_ORDER) {
+    suits.append(keyed(SUITS[s].symbol, s, () => {
+      if (!value) return (st.textContent = "Pick a value first");
+      suit = s;
+      update();
+      choose(makePattern.card(value, s), value + SUITS[s].symbol);
+    }, s === "H" || s === "D" ? "red" : ""));
+  }
+  update();
   panel.append(st, values, suits);
 }
 
-function numbers(panel) {
-  let first = null;
-  const st = status("Tap two digits");
+function numbers(panel, def) {
+  let digits = def ? [...def.digits] : [];
+  const st = status("");
   const pad = grid(5, "big");
+  const update = () => {
+    st.textContent = digits.length === 2 ? digits.join("") : digits.length ? `${digits[0]}_` : "Tap two digits";
+  };
   for (let d = 0; d <= 9; d++) {
-    pad.append(
-      button(String(d), () => {
-        if (first === null) {
-          first = d;
-          st.textContent = `${d}_`;
-        } else {
-          perform(makePattern.number(first * 10 + d), `${first}${d}`);
-        }
-      })
-    );
+    pad.append(button(String(d), () => {
+      if (digits.length === 2) digits = [];
+      digits.push(d);
+      update();
+      if (digits.length === 2) choose(makePattern.number(digits[0] * 10 + digits[1]), digits.join(""));
+      else choose(null, "", false);
+    }));
   }
+  update();
   panel.append(st, pad, button("Clear", () => {
-    first = null;
-    st.textContent = "Tap two digits";
+    digits = [];
+    update();
+    choose(null, "", false);
   }));
 }
 
-function esp(panel) {
+function esp(panel, def) {
   const g = grid(5, "big");
-  for (const k of ESP_ORDER) g.append(button(ESP[k].symbol, () => perform(makePattern.esp(k), `${ESP[k].symbol} ${ESP[k].name}`)));
+  for (const k of ESP_ORDER) {
+    g.append(keyed(ESP[k].symbol, k, () => {
+      mark(g, k);
+      choose(makePattern.esp(k), `${ESP[k].symbol} ${ESP[k].name}`);
+    }));
+  }
+  if (def) mark(g, def.key);
   panel.append(status("Tap a symbol (top grid only)"), g);
 }
 
-function initials(panel) {
-  let first = null;
-  const st = status("Tap one or two letters");
+function initials(panel, def) {
+  let letters = def ? def.letters.filter(Boolean) : [];
+  const st = status("");
   const g = grid(7);
+  const update = () => {
+    st.textContent = letters.length
+      ? letters.join("") + (letters.length === 1 ? (confirmOn ? "   (tap a second letter, or perform with one)" : "_   (tap Show for one letter)") : "")
+      : "Tap one or two letters";
+  };
   for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
-    g.append(
-      button(ch, () => {
-        if (!first) {
-          first = ch;
-          st.textContent = `${ch}_   (tap Show for one letter)`;
-        } else {
-          perform(makePattern.initials(first, ch), first + ch);
-        }
-      })
-    );
+    g.append(button(ch, () => {
+      if (letters.length === 2) letters = [];
+      letters.push(ch);
+      update();
+      const [a, b = null] = letters;
+      // One letter is already a valid pick when confirming; a second one finishes it.
+      choose(makePattern.initials(a, b), letters.join(""), letters.length === 2);
+    }));
   }
+  update();
   const row = document.createElement("div");
   row.className = "row";
-  row.append(
-    button("Show", () => first && perform(makePattern.initials(first, null), first), "primary"),
-    button("Clear", () => {
-      first = null;
-      st.textContent = "Tap one or two letters";
-    })
-  );
+  if (!confirmOn) row.append(button("Show", () => letters.length === 1 && perform(makePattern.initials(letters[0], null), letters[0]), "primary"));
+  row.append(button("Clear", () => {
+    letters = [];
+    update();
+    choose(null, "", false);
+  }));
   panel.append(st, g, row);
 }
 
 // Star sign: zodiac glyph on top, its constellation's stars below.
-function signs(panel) {
+function signs(panel, def) {
   let byBirthday = false;
+  let picked = def?.key ?? null;
   const st = status("");
   const body = document.createElement("div");
   const toggle = document.createElement("div");
@@ -179,23 +251,29 @@ function signs(panel) {
 
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const pick = (k, note = "") => {
+    picked = k;
+    choose(makePattern.sign(k), signLabel(k));
+    if (confirmOn) draw(note);
+  };
 
-  function draw() {
+  function draw(note = "") {
     signBtn.classList.toggle("selected", !byBirthday);
     bdayBtn.classList.toggle("selected", byBirthday);
     body.innerHTML = "";
     if (!byBirthday) {
-      st.textContent = "Tap their sign";
+      st.textContent = note || "Tap their sign";
       const g = grid(4, "signs");
       for (const k of SIGN_ORDER) {
-        const b = button("", () => perform(makePattern.sign(k), signLabel(k)));
+        const b = keyed("", k, () => pick(k));
         b.innerHTML = `${SIGNS[k].symbol}<small>${SIGNS[k].name}</small>`;
         g.append(b);
       }
+      if (picked) mark(g, picked);
       body.append(g);
       return;
     }
-    st.textContent = "Tap their birth month";
+    st.textContent = note || "Tap their birth month";
     const months = grid(4);
     MONTHS.forEach((m, i) =>
       months.append(
@@ -205,11 +283,12 @@ function signs(panel) {
           for (let d = 1; d <= DAYS[i]; d++) {
             days.append(button(String(d), () => {
               const k = signForDate(i + 1, d);
-              perform(makePattern.sign(k), signLabel(k));
+              byBirthday = false; // show the sign it worked out
+              pick(k, `${m} ${d} → ${signLabel(k)}`);
             }));
           }
           body.innerHTML = "";
-          body.append(days, button("‹ Months", draw));
+          body.append(days, button("‹ Months", () => draw()));
         })
       )
     );
@@ -229,8 +308,11 @@ function routines(panel) {
   ul.className = "list";
   for (const r of list) {
     const li = document.createElement("li");
-    li.append(button(r.name, () => perform(r.pattern, r.name)));
+    li.append(keyed(r.name, r.id, () => {
+      mark(ul, r.id);
+      choose(r.pattern, r.name);
+    }));
     ul.append(li);
   }
-  panel.append(ul);
+  panel.append(status("Tap a routine"), ul);
 }

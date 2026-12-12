@@ -34,13 +34,6 @@
 
     <div id="mode-panel" class="panel"></div>
 
-    <!-- Confirm sheet (Settings → Confirm before performing) -->
-    <div id="confirm" class="confirm" hidden>
-      <p class="confirm-label" id="confirm-label"></p>
-      <button id="confirm-go" class="primary">Perform</button>
-      <button id="confirm-change">Change</button>
-    </div>
-
     <footer class="toolbar">
       <a href="#calibrate">Calibrate</a>
       <a href="#builder">Builder</a>
@@ -92,36 +85,51 @@
       <a href="#home" class="back">‹ Back</a>
       <h2>Builder</h2>
     </header>
-    <p class="hint">Tap a dot to turn it on or off. Top grid is the upper 7×7, bottom grid the lower 7×7.</p>
+    <p class="hint">Make your own reveal: tap dots on or off, name it, tap <b>Save</b>. Each saved routine shows up under Home → Routines.</p>
+    <div class="builder-status">
+      <span id="builder-editing">New routine</span>
+      <button id="builder-new">+ New routine</button>
+    </div>
     <div class="builder-wrap">
       <svg id="builder-svg" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
     <div class="builder-controls">
       <div class="row">
-        <input id="builder-seed" placeholder="Start from: QH, 42, JB, star, leo…" autocapitalize="characters">
-        <button id="builder-load">Load</button>
-      </div>
-      <div class="row">
-        <button id="builder-clear">Clear</button>
-        <button id="builder-clear-top">Clear top</button>
-        <button id="builder-clear-bottom">Clear bottom</button>
-        <button id="builder-preview">Preview</button>
-      </div>
-      <div class="row">
-        <input id="builder-name" placeholder="Routine name">
+        <input id="builder-name" placeholder="Name, e.g. Opener" autocomplete="off" autocorrect="off" spellcheck="false">
         <button id="builder-save" class="primary">Save</button>
       </div>
+      <div class="row">
+        <button id="builder-save-new" hidden>Save as new routine</button>
+        <button id="builder-preview">Preview on stage</button>
+      </div>
+      <div class="row">
+        <button id="builder-clear">Clear all</button>
+        <button id="builder-clear-top">Clear top</button>
+        <button id="builder-clear-bottom">Clear bottom</button>
+      </div>
+      <details class="section">
+        <summary>Start from a built-in reveal</summary>
+        <p class="hint">Loads a built-in pattern into the grid so you can tweak it. Type a card (QH, 10S), a number (42), an ESP symbol (star, waves), a sign (leo) or initials (JB, or i:JS).</p>
+        <div class="row">
+          <input id="builder-seed" placeholder="QH, 42, star, leo, JB…" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button id="builder-load">Load</button>
+        </div>
+      </details>
     </div>
-    <h3>Saved routines</h3>
+
+    <h3>Your routines</h3>
+    <p class="hint"><b>Edit</b> opens a routine above; Save then updates it. <b>Duplicate</b> makes a separate copy to change without touching the original.</p>
     <ul id="builder-list" class="list"></ul>
 
-    <h3>Share routines</h3>
-    <p class="hint">Copy just your routines to send to someone. Pasting adds them to theirs and leaves their calibration and settings alone.</p>
-    <div class="row">
-      <button id="routines-export">Copy routines</button>
-      <button id="routines-import">Add pasted routines</button>
-    </div>
-    <textarea id="routines-text" rows="3" placeholder="Routine text appears here, or paste some in"></textarea>
+    <details class="section">
+      <summary>Share routines with someone</summary>
+      <p class="hint">Copies all your routines as text: send it by Messages or keep it in a note. Pasting someone's text adds their routines to yours and leaves your calibration and settings alone.</p>
+      <div class="row">
+        <button id="routines-export">Copy all as text</button>
+        <button id="routines-import">Add from pasted text</button>
+      </div>
+      <textarea id="routines-text" rows="3" placeholder="Routine text appears here, or paste some in"></textarea>
+    </details>
   </section>
 
   <!-- SETTINGS -->

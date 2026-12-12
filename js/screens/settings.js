@@ -29,9 +29,9 @@ const FIELDS = [
   { group: "Performance" },
   { section: "Picking" },
   { key: "confirmPick", label: "Confirm before performing", type: "check",
-    help: "After you pick, the app shows your choice big (e.g. Q♥) with Perform and Change, so you can catch a mistake before the phone is out." },
+    help: "On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom starts the reveal. It stays greyed out until the pick is complete. Off: the last tap of a pick starts the reveal straight away." },
 
-  { section: "Forces", note: "Set one for a mode and a ★ button appears at the top of that picker: one tap loads it. Leave on None to hide the button." },
+  { section: "Default forces", note: "A default force starts pre-selected when you open that mode, labelled \"Default force\", with the Ready button already live: one tap to perform. Tap anything else to pick something different. None = no default." },
   { key: "forceCard", label: "Card", type: "select", options: CARD_OPTIONS },
   { key: "forceNumber", label: "Number", type: "select", options: NUMBER_OPTIONS },
   { key: "forceEsp", label: "ESP symbol", type: "select", options: ESP_OPTIONS },

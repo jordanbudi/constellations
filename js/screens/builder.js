@@ -33,10 +33,18 @@ export function initBuilder() {
   $("builder-load").addEventListener("click", () => {
     const p = parseSeed($("builder-seed").value);
     if (p) setPattern(p);
-    else alertInline("Try something like QH, 10S, 42, star, JB, or i:JS for initials J S");
+    else alertInline("Couldn't read that. Try QH, 10S, 42, star, leo, JB, or i:JS.");
   });
   $("builder-preview").addEventListener("click", () => perform([...pattern]));
-  $("builder-save").addEventListener("click", saveRoutine);
+  $("builder-save").addEventListener("click", () => saveRoutine(false));
+  $("builder-save-new").addEventListener("click", () => saveRoutine(true));
+  $("builder-new").addEventListener("click", () => {
+    editingId = null;
+    $("builder-name").value = "";
+    setPattern(emptyPattern());
+    alertInline("");
+    renderList();
+  });
   $("routines-export").addEventListener("click", exportRoutines);
   $("routines-import").addEventListener("click", importRoutines);
 }
@@ -52,7 +60,7 @@ async function exportRoutines() {
   $("routines-text").value = text;
   try {
     await navigator.clipboard.writeText(text);
-    $("routines-export").textContent = `Copied ${list.length} ✓`;
+    $("routines-export").textContent = `Copied ${list.length} routine${list.length === 1 ? "" : "s"} ✓`;
   } catch {
     $("routines-export").textContent = "Select the text below and copy";
   }
@@ -154,10 +162,16 @@ export function parseSeed(raw) {
   return null;
 }
 
-function saveRoutine() {
-  const name = $("builder-name").value.trim() || "Untitled";
+// Save: updates the routine you're editing, or creates one if it's new.
+// Save as new: always creates a separate routine (the original stays as is).
+function saveRoutine(asNew) {
+  const routines = store.load().routines;
+  let name = $("builder-name").value.trim();
+  const editing = !asNew && editingId && routines.find((r) => r.id === editingId);
+  if (!name) name = `Routine ${routines.length + 1}`;
+  if (!editing && routines.some((r) => r.name === name)) name = uniqueName(name + " copy", routines);
   store.update((s) => {
-    const existing = editingId && s.routines.find((r) => r.id === editingId);
+    const existing = editing && s.routines.find((r) => r.id === editingId);
     if (existing) {
       existing.name = name;
       existing.pattern = [...pattern];
@@ -166,34 +180,54 @@ function saveRoutine() {
       s.routines.push({ id: editingId, name, pattern: [...pattern] });
     }
   });
-  alertInline(`Saved "${name}"`);
+  $("builder-name").value = name;
+  alertInline(editing ? `Updated "${name}".` : `Saved "${name}" as a new routine.`);
   renderList();
 }
 
+function uniqueName(base, routines) {
+  if (!routines.some((r) => r.name === base)) return base;
+  let n = 2;
+  while (routines.some((r) => r.name === `${base} ${n}`)) n++;
+  return `${base} ${n}`;
+}
+
+function open(r) {
+  editingId = r.id;
+  $("builder-name").value = r.name;
+  setPattern(r.pattern);
+  alertInline("");
+  renderList();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function renderList() {
+  const routines = store.load().routines;
+  const current = routines.find((r) => r.id === editingId);
+  if (!current) editingId = null;
+  const label = $("builder-editing");
+  label.textContent = current ? `Editing "${current.name}"` : "New routine (not saved yet)";
+  label.classList.toggle("new", !current);
+  $("builder-save").textContent = current ? "Save changes" : "Save";
+  $("builder-save-new").hidden = !current;
+
   const ul = $("builder-list");
   ul.innerHTML = "";
-  for (const r of store.load().routines) {
+  for (const r of routines) {
     const li = document.createElement("li");
+    li.classList.toggle("editing", r.id === editingId);
     const name = document.createElement("span");
-    name.textContent = r.name + (r.id === editingId ? "  (editing)" : "");
+    name.textContent = r.name + (r.id === editingId ? " · editing" : "");
     const edit = document.createElement("button");
     edit.textContent = "Edit";
-    edit.onclick = () => {
-      editingId = r.id;
-      $("builder-name").value = r.name;
-      setPattern(r.pattern);
-      renderList();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-    const copy = document.createElement("button");
-    copy.textContent = "Copy";
-    copy.onclick = () => {
-      editingId = null;
-      $("builder-name").value = r.name + " copy";
-      setPattern(r.pattern);
-      renderList();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    edit.onclick = () => open(r);
+    const dup = document.createElement("button");
+    dup.textContent = "Duplicate";
+    dup.onclick = () => {
+      const copy = { id: Date.now().toString(36), name: uniqueName(r.name + " copy", store.load().routines), pattern: [...r.pattern] };
+      store.update((s) => s.routines.splice(s.routines.findIndex((x) => x.id === r.id) + 1, 0, copy));
+      open(copy);
+      alertInline(`Made "${copy.name}". Change it and tap Save changes.`);
     };
     const del = document.createElement("button");
     del.textContent = "Delete";
@@ -201,10 +235,9 @@ function renderList() {
     del.onclick = () => {
       if (!confirm(`Delete "${r.name}"?`)) return;
       store.update((s) => (s.routines = s.routines.filter((x) => x.id !== r.id)));
-      if (editingId === r.id) editingId = null;
       renderList();
     };
-    li.append(name, edit, copy, del);
+    li.append(name, edit, dup, del);
     ul.append(li);
   }
   if (!ul.children.length) ul.innerHTML = "<li class='muted'>Nothing saved yet.</li>";
@@ -216,7 +249,7 @@ function alertInline(text) {
     el = document.createElement("p");
     el.id = "builder-msg";
     el.className = "hint";
-    $("builder").querySelector(".builder-controls").append(el);
+    $("builder").querySelector(".builder-controls > .row").after(el);
   }
   el.textContent = text;
 }

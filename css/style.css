@@ -181,6 +181,11 @@ textarea { min-height: 6em; margin-top: 8px; }
 .calib-bar .row button { flex: 1 1 0; padding: 0; min-width: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 
 /* ---- builder ---- */
+.builder-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 0; }
+#builder-editing { font-weight: 600; }
+#builder-editing.new { color: var(--muted); font-weight: 500; }
+.builder-status button { flex: none; }
+.list li.editing > span { color: var(--accent); }
 
 .builder-wrap { display: flex; justify-content: center; margin: 8px 0; }
 #builder-svg { width: min(100%, calc((100dvh - 320px) / 1.586), 420px); height: auto; touch-action: manipulation; }
@@ -249,17 +254,10 @@ html:has(.screen.fullscreen:not([hidden])) body {
 .field.disabled input, .field.disabled select { opacity: 0.35; }
 .field.disabled .field-help { opacity: 0.7; }
 
-/* ---- forces & confirm sheet ---- */
-#home .panel > button.force { width: 100%; margin-bottom: 16px; min-height: 52px; font-size: 1.15rem;
-  border-color: var(--accent); color: var(--accent); }
-.confirm { /* absolute, not fixed: see .screen.fullscreen for why */
-  position: absolute; top: 0; left: 0; width: 100%; height: min(var(--stage-h), var(--screen-h, 100dvh)); z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px;
-  padding: calc(var(--sat) + 16px) calc(var(--sar) + 16px) calc(var(--sab) + 24px) calc(var(--sal) + 16px);
-  background: rgba(11, 13, 18, 0.97); }
-.confirm-label { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0;
-  font-size: 4.5rem; font-weight: 600; text-align: center; }
-.confirm-label.red { color: var(--red); }
-.confirm button { min-height: 60px; font-size: 1.2rem; }
+/* ---- default force & Ready button ---- */
+.default-force { margin: 0 0 8px; text-align: center; color: var(--accent); font-size: 0.9rem; }
+#home .panel > button.ready { width: 100%; margin-top: 8px; min-height: 56px; font-size: 1.1rem; }
+button.primary:disabled { background: var(--panel); color: var(--muted); border-color: var(--line); opacity: 0.7; }
 
 /* ---- settings fold-outs ---- */
 .group-label { margin: 28px 0 4px; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
