@@ -36,6 +36,13 @@ export const DEFAULT_SETTINGS = {
   holdPortrait: true, // if the phone tips sideways, keep the stage where it is on the glass
   background: "black", // what the screen shows around the card: "black" | "white" | "custom"
   patchInset: 4, // px the black reveal patch is trimmed in from the card edge
+  confirmPick: false, // after picking, show "Q♥ · Perform / Change" before the stage
+  // Forces: one-tap buttons (★) at the top of each picker. "" = none.
+  forceCard: "", // e.g. "QH"
+  forceNumber: "", // "00"–"99"
+  forceEsp: "", // ESP key, e.g. "star"
+  forceInitials: "", // one or two letters, e.g. "JB"
+  forceSign: "", // sign key, e.g. "leo"
 };
 
 function defaults() {

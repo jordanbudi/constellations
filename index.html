@@ -34,6 +34,13 @@
 
     <div id="mode-panel" class="panel"></div>
 
+    <!-- Confirm sheet (Settings → Confirm before performing) -->
+    <div id="confirm" class="confirm" hidden>
+      <p class="confirm-label" id="confirm-label"></p>
+      <button id="confirm-go" class="primary">Perform</button>
+      <button id="confirm-change">Change</button>
+    </div>
+
     <footer class="toolbar">
       <a href="#calibrate">Calibrate</a>
       <a href="#builder">Builder</a>
@@ -123,20 +130,39 @@
       <a href="#home" class="back">‹ Back</a>
       <h2>Settings</h2>
     </header>
+    <details class="section howto">
+      <summary>How to use</summary>
+      <ol class="howto-list">
+        <li><b>Calibrate</b> once per phone: lay the card on the screen and line up the outline.</li>
+        <li>Pick a mode and tap what to reveal. The screen goes to your background.</li>
+        <li>Tap once to see where the card goes, then lay the card down. The stars light up after the delay.</li>
+        <li>To leave the stage, tap the bottom-left corner.</li>
+        <li><b>Back up</b> after any change you'd hate to redo (see Backup below).</li>
+      </ol>
+    </details>
+
     <form id="settings-form" class="form"></form>
 
-    <h3>Card geometry</h3>
-    <p class="hint">Only touch these if dots land a little off the holes after calibrating. Units are fractions of the card's width (u) and height (v).</p>
-    <form id="geometry-form" class="form"></form>
-    <button id="geometry-reset">Reset geometry to defaults</button>
+    <p class="group-label">Advanced</p>
+    <details class="section">
+      <summary>Card geometry</summary>
+      <p class="hint">Only touch these if dots land a little off the holes after calibrating. Units are fractions of the card's width (u) and height (v).</p>
+      <form id="geometry-form" class="form"></form>
+      <button id="geometry-reset">Reset geometry to defaults</button>
+    </details>
 
-    <h3>Backup</h3>
-    <p class="hint">Copy everything (calibration, settings, routines) to move it between Safari and the home-screen app on this phone. To give routines to someone else, use Builder → Share routines instead, so their calibration isn't replaced.</p>
-    <div class="row">
-      <button id="backup-export">Copy backup</button>
-      <button id="backup-import">Paste backup</button>
-    </div>
-    <textarea id="backup-text" rows="4" placeholder="Backup text appears here"></textarea>
+    <details class="section" id="backup-section">
+      <summary>Backup</summary>
+      <div class="callout">
+        <b>Your setup lives only on this phone, inside this app.</b> It can be erased if you delete the home-screen icon, clear Safari's history and website data, or the phone runs very low on storage. The Safari-tab version can also be erased if you don't open it for 7 days. Tap <b>Copy backup</b> and paste the text into a note. To restore, paste it back here and tap <b>Paste backup</b>.
+      </div>
+      <p class="hint">The backup holds calibration, settings, forces and routines. Your background image isn't included, so keep the original screenshot in Photos. Safari and the home-screen app keep separate copies, and this is also how you move a setup between them. To give routines to someone else, use Builder → Share routines, which doesn't replace their calibration.</p>
+      <div class="row">
+        <button id="backup-export">Copy backup</button>
+        <button id="backup-import">Paste backup</button>
+      </div>
+      <textarea id="backup-text" rows="4" placeholder="Backup text appears here"></textarea>
+    </details>
     <p class="version" id="app-version"></p>
   </section>
 

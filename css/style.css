@@ -197,7 +197,7 @@ textarea { min-height: 6em; margin-top: 8px; }
 .field output { color: var(--accent); font-variant-numeric: tabular-nums; }
 .field.check { grid-template-columns: auto 1fr; min-height: var(--tap); }
 .field.check input { width: 24px; height: 24px; min-height: 0; accent-color: var(--accent); }
-.field.url input, .field.number input { grid-column: 1 / -1; }
+.field.url input, .field.number input, .field.text input { grid-column: 1 / -1; }
 .field.color input { width: 64px; padding: 4px; }
 
 .bg-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 8px; }
@@ -248,3 +248,31 @@ html:has(.screen.fullscreen:not([hidden])) body {
 .field.disabled > span, .field.disabled output { opacity: 0.4; }
 .field.disabled input, .field.disabled select { opacity: 0.35; }
 .field.disabled .field-help { opacity: 0.7; }
+
+/* ---- forces & confirm sheet ---- */
+#home .panel > button.force { width: 100%; margin-bottom: 16px; min-height: 52px; font-size: 1.15rem;
+  border-color: var(--accent); color: var(--accent); }
+.confirm { /* absolute, not fixed: see .screen.fullscreen for why */
+  position: absolute; top: 0; left: 0; width: 100%; height: min(var(--stage-h), var(--screen-h, 100dvh)); z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px;
+  padding: calc(var(--sat) + 16px) calc(var(--sar) + 16px) calc(var(--sab) + 24px) calc(var(--sal) + 16px);
+  background: rgba(11, 13, 18, 0.97); }
+.confirm-label { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0;
+  font-size: 4.5rem; font-weight: 600; text-align: center; }
+.confirm-label.red { color: var(--red); }
+.confirm button { min-height: 60px; font-size: 1.2rem; }
+
+/* ---- settings fold-outs ---- */
+.group-label { margin: 28px 0 4px; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+details.section { border-bottom: 1px solid var(--line); }
+details.section > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px;
+  font-size: 1.05rem; font-weight: 600; cursor: pointer; }
+details.section > summary::-webkit-details-marker { display: none; }
+details.section > summary::before { content: "›"; display: inline-block; width: 1em; text-align: center;
+  color: var(--muted); font-size: 1.3rem; transition: transform 0.15s; }
+details.section[open] > summary::before { transform: rotate(90deg); }
+details.section[open] { padding-bottom: 12px; }
+details.section .field:last-child { border-bottom: none; }
+.howto-list { margin: 0 0 8px; padding-left: 1.3em; line-height: 1.45; color: var(--text); font-size: 0.92rem; }
+.howto-list li { margin: 4px 0; }
+.callout { border: 1px solid #ffcf6b66; background: #ffcf6b14; border-radius: 12px; padding: 10px 12px;
+  font-size: 0.9rem; line-height: 1.4; margin: 4px 0 8px; }

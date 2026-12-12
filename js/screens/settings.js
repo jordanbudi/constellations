@@ -7,6 +7,7 @@
 import * as store from "../storage.js";
 import { saveBackground, loadBackground, clearBackground } from "../background.js";
 import { APP_VERSION } from "../version.js";
+import { VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, SIGNS, SIGN_ORDER } from "../glyphs.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,7 +15,30 @@ const $ = (id) => document.getElementById(id);
 //   help  – one line of explanation shown under it
 //   when  – (settings) => true if the field matters right now; otherwise it is
 //           greyed out (e.g. fade length only matters when "Fade in" is chosen)
+//   group – a small label above a run of sections (Performance, Setup)
+//   clean – (value) => value, tidies typed text before it's saved
+const NONE = [["", "None"]];
+const CARD_OPTIONS = NONE.concat(
+  SUIT_ORDER.flatMap((s) => VALUE_ORDER.map((v) => [v + s, v + SUITS[s].symbol]))
+);
+const NUMBER_OPTIONS = NONE.concat(Array.from({ length: 100 }, (_, n) => [String(n).padStart(2, "0"), String(n).padStart(2, "0")]));
+const ESP_OPTIONS = NONE.concat(ESP_ORDER.map((k) => [k, `${ESP[k].symbol} ${ESP[k].name}`]));
+const SIGN_OPTIONS = NONE.concat(SIGN_ORDER.map((k) => [k, `${SIGNS[k].symbol} ${SIGNS[k].name}`]));
+
 const FIELDS = [
+  { group: "Performance" },
+  { section: "Picking" },
+  { key: "confirmPick", label: "Confirm before performing", type: "check",
+    help: "After you pick, the app shows your choice big (e.g. Q♥) with Perform and Change, so you can catch a mistake before the phone is out." },
+
+  { section: "Forces", note: "Set one for a mode and a ★ button appears at the top of that picker: one tap loads it. Leave on None to hide the button." },
+  { key: "forceCard", label: "Card", type: "select", options: CARD_OPTIONS },
+  { key: "forceNumber", label: "Number", type: "select", options: NUMBER_OPTIONS },
+  { key: "forceEsp", label: "ESP symbol", type: "select", options: ESP_OPTIONS },
+  { key: "forceInitials", label: "Initials", type: "text",
+    clean: (v) => v.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2), help: "One or two letters, e.g. JB. Leave empty for none." },
+  { key: "forceSign", label: "Star sign", type: "select", options: SIGN_OPTIONS },
+
   { section: "Timing" },
   { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s",
     help: "Counted from the moment the card touches the screen." },
@@ -45,6 +69,7 @@ const FIELDS = [
   { key: "guideStaySec", label: "Stay for", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s",
     when: (s) => s.showGuideOnFirstTap && s.guideKeep === "for", help: "Only used with \"Stay for a while\"." },
 
+  { group: "Setup" },
   { section: "Background", custom: "background" },
 
   { key: "holdPortrait", label: "Hold position if the phone rotates", type: "check",
@@ -145,17 +170,26 @@ function renderSettings() {
     refresh();
   };
 
+  // Each section is a fold-out (<details>); tap its header to open or close.
+  // Which ones are open is remembered while the app stays open.
+  let box = form;
   for (const f of FIELDS) {
+    if (f.group) {
+      const g = document.createElement("p");
+      g.className = "group-label";
+      g.textContent = f.group;
+      form.append(g);
+      continue;
+    }
     if (f.section) {
-      const h = document.createElement("h3");
-      h.textContent = f.section;
-      form.append(h);
-      if (f.custom === "background") form.append(backgroundPicker(s));
+      box = foldout(f.section);
+      form.append(box);
+      if (f.custom === "background") box.append(backgroundPicker(s));
       if (f.note) {
         const n = document.createElement("p");
         n.className = "hint";
         n.textContent = f.note;
-        form.append(n);
+        box.append(n);
       }
       continue;
     }
@@ -191,7 +225,10 @@ function renderSettings() {
       row.append(input, name);
     } else {
       Object.assign(input, { type: f.type === "url" ? "url" : f.type, value: s[f.key] });
-      input.onchange = () => save(f.key, input.value);
+      input.onchange = () => {
+        if (f.clean) input.value = f.clean(input.value);
+        save(f.key, input.value);
+      };
       row.append(name, input);
     }
     if (f.help) {
@@ -201,9 +238,21 @@ function renderSettings() {
       row.append(h);
     }
     if (f.when) dependent.push({ row, f, controls: [...row.querySelectorAll("input, select")] });
-    form.append(row);
+    box.append(row);
   }
   refresh();
+}
+
+const openSections = new Set();
+function foldout(title) {
+  const d = document.createElement("details");
+  d.className = "section";
+  d.open = openSections.has(title);
+  d.ontoggle = () => (d.open ? openSections.add(title) : openSections.delete(title));
+  const sum = document.createElement("summary");
+  sum.textContent = title;
+  d.append(sum);
+  return d;
 }
 
 // Three tiles: Black, White, Custom image (tap Custom to upload).
