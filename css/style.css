@@ -57,7 +57,10 @@ html, body {
   top: 0;
   left: 0;
   width: 100%;
-  height: var(--stage-h);
+  /* The page is --stage-h tall (see below), which on some phones is a little
+     MORE than the screen. The layer itself stops at the real screen height
+     (--screen-h, set in app.js) so controls at its bottom stay on screen. */
+  height: min(var(--stage-h), var(--screen-h, 100000px));
   padding: 0;
   max-width: none;
   background: #000;

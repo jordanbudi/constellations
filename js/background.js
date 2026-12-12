@@ -66,6 +66,9 @@ export async function clearBackground() {
 }
 
 let currentUrl = null;
+let currentBg = ""; // the CSS background in use on stage
+let currentColor = "#000";
+let rotatedEl = null; // set while the stage is counter-rotated (phone sideways)
 
 // Paints the chosen background on the page itself (the <html> element), which
 // on iPhone covers the whole screen, status bar to bottom edge. The image is
@@ -74,14 +77,31 @@ let currentUrl = null;
 export async function applyBackground(settings) {
   const root = document.documentElement;
   root.classList.add("on-stage");
-  const color = settings.background === "white" ? "#fff" : "#000";
-  root.style.background = color;
+  currentColor = settings.background === "white" ? "#fff" : "#000";
+  currentBg = currentColor;
+  place();
   if (settings.background !== "custom") return;
   const blob = await loadBackground();
   if (!blob || !root.classList.contains("on-stage")) return;
   if (currentUrl) URL.revokeObjectURL(currentUrl);
   currentUrl = URL.createObjectURL(blob);
-  root.style.background = `${color} url("${currentUrl}") top center / 100% auto no-repeat`;
+  currentBg = `${currentColor} url("${currentUrl}") top center / 100% auto no-repeat`;
+  place();
+}
+
+// Normally the background sits on the page. When the stage is counter-rotated
+// (phone turned sideways) it moves onto the stage layer so it rotates with it.
+export function setRotatedLayer(el) {
+  if (rotatedEl && rotatedEl !== el) rotatedEl.style.background = "";
+  rotatedEl = el;
+  place();
+}
+
+function place() {
+  const root = document.documentElement;
+  if (!root.classList.contains("on-stage")) return;
+  root.style.background = rotatedEl ? currentColor : currentBg;
+  if (rotatedEl) rotatedEl.style.background = currentBg;
 }
 
 // Puts the normal app background back when leaving the stage.
@@ -89,4 +109,6 @@ export function removeBackground() {
   const root = document.documentElement;
   root.classList.remove("on-stage");
   root.style.background = "";
+  if (rotatedEl) rotatedEl.style.background = "";
+  rotatedEl = null;
 }

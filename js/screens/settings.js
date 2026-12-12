@@ -47,6 +47,9 @@ const FIELDS = [
 
   { section: "Background", custom: "background" },
 
+  { key: "holdPortrait", label: "Hold position if the phone rotates", type: "check",
+    help: "A web app can't lock rotation. With this on, the wallpaper and dots stay where they are on the glass if the phone tips sideways. Best of all, also turn on Portrait Orientation Lock in Control Center before you perform." },
+
   { section: "Cleanup", note: "What happens after the reveal. iPhone doesn't let a web app close itself. With your home-screen screenshot as the background, \"Stay\" already looks like your home screen; when nobody's looking, swipe up and the real home screen replaces an identical picture." },
   { key: "cleanup", label: "After the reveal", type: "select", options: [
       ["stay", "Stay on background"],
@@ -305,7 +308,7 @@ function backgroundPicker(s) {
   const hint = document.createElement("p");
   hint.className = "hint";
   hint.textContent =
-    "Tip: a screenshot of your home screen or Notes makes it look like you just pulled out your phone.";
+    "Tip: a screenshot of your home screen or Notes makes it look like you just pulled out your phone. Before performing, turn on Portrait Orientation Lock (swipe down from the top-right corner, tap the lock icon) so the fake screen can't rotate.";
   frag.append(hint);
   return frag;
 }

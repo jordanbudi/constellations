@@ -58,6 +58,16 @@ function route() {
   }
 }
 
+// --screen-h: the physical screen height in the current orientation. Used to
+// cap the full-screen layers (see style.css).
+function setScreenHeight() {
+  const portrait = window.innerHeight >= window.innerWidth;
+  const h = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  document.documentElement.style.setProperty("--screen-h", h + "px");
+}
+setScreenHeight();
+window.addEventListener("resize", setScreenHeight);
+
 store.load();
 initHome();
 initBuilder();

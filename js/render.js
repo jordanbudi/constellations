@@ -8,9 +8,11 @@ export function fitCanvas(canvas) {
   const dpr = window.devicePixelRatio || 1;
   // Size to the full-screen section (which reaches behind Safari's toolbar),
   // not window.innerHeight (which stops above it).
-  const box = canvas.parentElement.getBoundingClientRect();
-  const w = Math.round(box.width) || window.innerWidth;
-  const h = Math.round(box.height) || window.innerHeight;
+  // offsetWidth/Height are the layer's own size, unaffected by the rotation
+  // the stage applies when the phone is turned sideways.
+  const box = canvas.parentElement;
+  const w = box.offsetWidth || window.innerWidth;
+  const h = box.offsetHeight || window.innerHeight;
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   canvas.style.width = w + "px";

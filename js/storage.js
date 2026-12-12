@@ -33,6 +33,7 @@ export const DEFAULT_SETTINGS = {
   dotColor: "#ffffff",
   glow: true, // soft glow around each dot
   mirror: false, // turn on if you place the card face-down on the screen
+  holdPortrait: true, // if the phone tips sideways, keep the stage where it is on the glass
   background: "black", // what the screen shows around the card: "black" | "white" | "custom"
   patchInset: 4, // px the black reveal patch is trimmed in from the card edge
 };

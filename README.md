@@ -61,6 +61,11 @@ black card-shaped patch sits under the card so the decoy holes stay dark. It's
 trimmed a few px in from the card edge (Settings → Look) so it never peeks out
 around the real card.
 
+**Rotation:** iPhone web apps can't lock rotation. Turn on Portrait
+Orientation Lock in Control Center before performing. As a safety net,
+Settings → "Hold position if the phone rotates" counter-rotates the stage so
+the wallpaper and dots stay put on the glass (`layoutStage()` in `stage.js`).
+
 **Cleanup** (Settings → Cleanup): what happens after the reveal. iPhone won't
 let a web app close or minimise itself, so the options are: stay on the
 background (default; with your home-screen screenshot it already looks like

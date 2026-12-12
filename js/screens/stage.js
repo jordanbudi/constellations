@@ -18,20 +18,45 @@
 
 import * as store from "../storage.js";
 import { fitCanvas, clear, drawDots, drawCardOutline, drawSilhouette } from "../render.js";
-import { applyBackground, removeBackground } from "../background.js";
+import { applyBackground, removeBackground, setRotatedLayer } from "../background.js";
 
 const canvas = () => document.getElementById("stage-canvas");
 
 let ctx = null;
 let run = null; // current run state; null when stopped
 
+// iPhone web apps can't lock rotation. If the phone tips sideways, the browser
+// rotates the page, which would turn the wallpaper and move the dots off the
+// card. With Settings → "Hold position if the phone rotates" on, the stage
+// layer is turned back the other way so everything stays put on the glass.
+function layoutStage() {
+  const el = document.getElementById("stage");
+  const sideways = window.innerWidth > window.innerHeight;
+  if (!sideways || !store.load().settings.holdPortrait) {
+    el.style.width = el.style.height = el.style.transform = el.style.transformOrigin = "";
+    setRotatedLayer(null);
+    return;
+  }
+  const angle = window.orientation ?? screen.orientation?.angle ?? 90;
+  el.style.width = window.innerHeight + "px"; // portrait width
+  el.style.height = window.innerWidth + "px"; // portrait height
+  el.style.transformOrigin = "0 0";
+  el.style.transform =
+    angle === 90
+      ? `translateY(${window.innerHeight}px) rotate(-90deg)`
+      : `translateX(${window.innerWidth}px) rotate(90deg)`;
+  setRotatedLayer(el);
+}
+
 export function startStage(pattern, { onExit, test = false } = {}) {
   const state = store.load();
   window.scrollTo(0, 0);
+  applyBackground(state.settings);
+  layoutStage();
   ctx = fitCanvas(canvas());
   clear(ctx, true);
-  applyBackground(state.settings);
   run = {
+    repaint: null, // redraws whatever is on screen now (used after a resize/rotation)
     pattern,
     onExit,
     test,
@@ -49,8 +74,11 @@ export function startStage(pattern, { onExit, test = false } = {}) {
     return;
   }
   if (test) {
-    drawSilhouette(ctx, state, 1);
-    drawDots(ctx, pattern, state, 1);
+    run.repaint = () => {
+      drawSilhouette(ctx, state, 1);
+      drawDots(ctx, pattern, state, 1);
+    };
+    run.repaint();
     run.phase = "done";
   } else if (!state.settings.showGuideOnFirstTap) {
     run.phase = "guide"; // the next tap starts the countdown
@@ -59,6 +87,8 @@ export function startStage(pattern, { onExit, test = false } = {}) {
 
 export function stopStage() {
   removeBackground();
+  const el = document.getElementById("stage");
+  el.style.width = el.style.height = el.style.transform = el.style.transformOrigin = "";
   if (!run) return;
   run.timers.forEach(clearTimeout);
   cancelAnimationFrame(run.raf);
@@ -73,16 +103,21 @@ function onTap() {
   if (run.phase === "idle") {
     run.phase = "guide";
     clear(ctx, true);
-    drawCardOutline(ctx, state, "guide");
+    run.repaint = () => drawCardOutline(ctx, state, "guide");
+    run.repaint();
   } else if (run.phase === "guide") {
     run.phase = "waiting";
     // The outline can stay a while (or until the reveal) to help keep the
     // card lined up: Settings → Card outline.
     const s = state.settings;
-    if (s.guideKeep === "never") clear(ctx, true); // background only: every hole shows light
+    const r = run;
+    const wipe = () => {
+      r.repaint = null;
+      clear(ctx, true);
+    };
+    if (s.guideKeep === "never") wipe(); // background only: every hole shows light
     else if (s.guideKeep === "for") {
-      const r = run;
-      r.timers.push(setTimeout(() => r.phase === "waiting" && clear(ctx, true), s.guideStaySec * 1000));
+      r.timers.push(setTimeout(() => r.phase === "waiting" && wipe(), s.guideStaySec * 1000));
     } // "until": left as is; the reveal draws over it
     startSequence(state);
   }
@@ -90,9 +125,12 @@ function onTap() {
 }
 
 function paintReveal(r, state, opacity) {
+  r.repaint = () => {
+    drawSilhouette(ctx, state, opacity);
+    drawDots(ctx, r.pattern, state, opacity);
+  };
   clear(ctx, true);
-  drawSilhouette(ctx, state, opacity);
-  drawDots(ctx, r.pattern, state, opacity);
+  r.repaint();
 }
 
 function startSequence(state) {
@@ -135,6 +173,7 @@ function tween(r, seconds, from, to, paint, done) {
 
 function finish(r, s) {
   r.phase = "done";
+  r.repaint = null;
   clear(ctx, true);
   if (s.cleanup === "auto" && s.redirectUrl) {
     r.timers.push(setTimeout(() => location.replace(s.redirectUrl), s.cleanupDelaySec * 1000));
@@ -222,9 +261,13 @@ function attachInput(r) {
   el.addEventListener("touchcancel", cancel, opts);
   el.addEventListener("mousedown", down);
   el.addEventListener("mouseup", up);
+  // Rotation or resize: lay the stage out again and redraw what was showing,
+  // so a mid-routine wobble doesn't wipe the reveal.
   const onResize = () => {
+    layoutStage();
     ctx = fitCanvas(el);
     clear(ctx, true);
+    r.repaint?.();
   };
   window.addEventListener("resize", onResize);
 
