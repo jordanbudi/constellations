@@ -74,6 +74,7 @@ export function initBuilder() {
   // whether the drag turns dots on or off, and every dot the finger passes
   // over gets that state.
   const svg = $("builder-svg");
+  const area = $("builder-card");
   let painting = null; // true = turning on, false = turning off
   const dotAt = (e) => {
     const m = svg.getScreenCTM();
@@ -87,16 +88,17 @@ export function initBuilder() {
     // Only count it when the finger is on or right beside the dot.
     return bestD <= circles[0].r.baseVal.value * 1.35 ? best : -1;
   };
-  svg.addEventListener("pointerdown", (e) => {
+  area.addEventListener("pointerdown", (e) => {
+    if (!e.target.classList?.contains("grid-zone")) return; // outside the grids: scroll
     const i = dotAt(e);
     if (i < 0) return;
     painting = !pattern[i];
     pattern[i] = painting;
     paint();
-    svg.setPointerCapture?.(e.pointerId);
+    area.setPointerCapture?.(e.pointerId);
     e.preventDefault();
   });
-  svg.addEventListener("pointermove", (e) => {
+  area.addEventListener("pointermove", (e) => {
     if (painting === null) return;
     const i = dotAt(e);
     if (i >= 0 && pattern[i] !== painting) {
@@ -104,7 +106,7 @@ export function initBuilder() {
       paint();
     }
   });
-  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) svg.addEventListener(ev, () => (painting = null));
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) area.addEventListener(ev, () => (painting = null));
   $("builder-clear").addEventListener("click", () => setPattern(emptyPattern()));
   $("builder-clear-top").addEventListener("click", () => {
     for (let i = 0; i < HOLES_PER_GRID; i++) pattern[i] = false;
@@ -295,6 +297,17 @@ function drawCard() {
     box.setAttribute("rx", 2);
     box.setAttribute("class", "b-grid");
     svg.append(box);
+  }
+  // Touch pads over each grid (see .grid-zone in css), as % of the card.
+  $("builder-card").querySelectorAll(".grid-zone").forEach((z) => z.remove());
+  for (const o of [geo.top, geo.bottom]) {
+    const z = document.createElement("div");
+    z.className = "grid-zone";
+    z.style.left = ((o.u * W - pad) / W) * 100 + "%";
+    z.style.top = ((o.v * H - pad) / H) * 100 + "%";
+    z.style.width = ((geo.pitchU * 6 * W + pad * 2) / W) * 100 + "%";
+    z.style.height = ((geo.pitchV * 6 * H + pad * 2) / H) * 100 + "%";
+    $("builder-card").append(z);
   }
 
   const r = Math.min(geo.pitchU * W, geo.pitchV * H) * 0.36;
