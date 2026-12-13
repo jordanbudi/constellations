@@ -7,7 +7,7 @@
 //   list     all routines            (+ New routine, Share)
 //   routine  one routine's images    (rename, + Add image, delete routine)
 //   image    the tap-the-dots editor (name, Save image, duplicate, delete)
-// Routines show up under Home → Routines, where you pick a routine and then
+// Routines show up under Home → Custom, where you pick a routine and then
 // one of its images.
 
 import * as store from "../storage.js";
@@ -144,7 +144,7 @@ export function initBuilder() {
 
 // Called by the router each time the Builder opens. Coming back from a
 // stage preview returns to the image you were editing.
-// Used by Home → Routines' "Edit or share" link: open the Builder on a routine.
+// Used by Home → Custom' "Edit or share" link: open the Builder on a routine.
 export function openBuilderAt(id) {
   routineId = id;
   view = id ? "routine" : "list";

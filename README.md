@@ -42,7 +42,7 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 | ESP | symbol | (dark) | tap symbol |
 | Initials | first letter | second letter | tap two letters, or one + Show |
 | Star Signs | zodiac glyph (♈…♓) | that sign's constellation (if turned on) | tap a sign, or birth month then day |
-| Routines | your design | your design | tap a routine, then one of its images |
+| Custom | your design | your design | tap a routine, then one of its images |
 
 (Star Signs shows just the glyph on the top grid by default. Settings → Star signs can add the constellation, show the constellation instead, or move it to the bottom grid or both grids.)
 

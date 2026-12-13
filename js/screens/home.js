@@ -4,7 +4,7 @@
 //   ESP       tap a symbol
 //   Initials  tap one or two letters
 //   Signs     tap a star sign, or a birthday month then day
-//   Routines  tap one of your routines, then one of its images
+//   Custom    tap one of your routines, then one of its images
 //
 // Two ways to finish (Settings → Picking → "Confirm before performing"):
 //   off  the last tap of a pick goes straight to the stage
@@ -408,7 +408,7 @@ function routines(panel) {
     body.append(tiles);
     const row = document.createElement("div");
     row.className = "row between";
-    if (list.length > 1) row.append(button("‹ Routines", () => ((openRoutine = null), choose(null, "", false), draw())));
+    if (list.length > 1) row.append(button("‹ Custom", () => ((openRoutine = null), choose(null, "", false), draw())));
     row.append(manage("Edit or share this routine ›", r.id));
     body.append(row);
   };

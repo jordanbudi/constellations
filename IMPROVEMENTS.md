@@ -32,7 +32,7 @@ on an iPhone 17 Pro.
 ## Picking what to reveal
 
 - **Thumb-first layout.** Big buttons in the bottom half of the screen, where your thumb already is.
-- **Six sets.** Cards, Numbers, ESP, Initials, Star Signs, and your own Routines.
+- **Six sets.** Cards, Numbers, ESP, Initials, Star Signs, and Custom (your own routines).
 - **One or two characters.** Numbers and Initials both work with a single digit or letter.
 - **Star Signs by birthday.** Pick the sign directly, or tap a birth month and day and the app works out the sign.
 - **Optional "Ready to perform" step.** Selections only highlight, and a "Ready to perform with Q♥" button stays grayed out until the pick is complete. Catch a mis-tap before the phone is in play.

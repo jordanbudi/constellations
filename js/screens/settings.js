@@ -16,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 //   help  – one line of explanation shown under it
 //   when  – (settings) => true if the field matters right now; otherwise it is
 //           grayed out (e.g. fade length only matters when "Fade in" is chosen)
-//   group – a small label above a run of sections (Pre-performance, Performance, Display)
+//   group – a small label above a run of sections (Routines, Performance & Reveal, Display)
 //   clean – (value) => value, tidies typed text before it's saved
 const NONE = [["", "None"]];
 // Which default-force setting belongs to each set (for Quick start).
@@ -46,7 +46,7 @@ const ESP_OPTIONS = NONE.concat(ESP_ORDER.map((k) => [k, `${ESP[k].symbol} ${ESP
 const SIGN_OPTIONS = NONE.concat(SIGN_ORDER.map((k) => [k, `${SIGNS[k].symbol} ${SIGNS[k].name}`]));
 
 const FIELDS = [
-  { group: "Pre-performance" },
+  { group: "Routines" },
   { section: "Picking" },
   { key: "confirmPick", label: "Confirm before performing", type: "check",
     help: "When On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom opens the performance stage. It stays grayed out until the pick is complete.\nWhen Off: the last tap of a pick opens the performance stage straight away." },
@@ -90,7 +90,7 @@ const FIELDS = [
       ["both", "Both grids (shown twice)"],
     ], when: (s) => s.signShow !== "both", help: "Only used when showing one of them." },
 
-  { group: "Performance" },
+  { group: "Performance & Reveal" },
   { section: "Timing" },
   { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s",
     help: "Counted from the moment the card touches the screen." },
