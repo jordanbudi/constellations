@@ -44,6 +44,12 @@ const FIELDS = [
     clean: (v) => v.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2), help: "One or two letters, e.g. JB. Leave empty for none." },
   { key: "forceSign", label: "Star sign", type: "select", options: SIGN_OPTIONS },
 
+  { section: "Cards" },
+  { key: "suitStyle", label: "Suit symbols", type: "select", options: [
+      ["filled", "Filled in"],
+      ["hollow", "Hollow (outline)"],
+    ], help: "Filled is bolder and easier to read from a distance. Hollow is lighter and looks more like a drawn outline." },
+
   { section: "Star signs" },
   { key: "signShow", label: "Show", type: "select", options: [
       ["both", "Sign symbol and constellation"],

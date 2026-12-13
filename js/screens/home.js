@@ -117,6 +117,8 @@ function renderPanel() {
 }
 
 // The default force set in Settings for this mode, if any.
+// Cards follow Settings → Cards (filled or hollow suits).
+const cardPattern = (v, suit, s = store.load().settings) => makePattern.card(v, suit, s.suitStyle);
 const signLabel = (k) => `${SIGNS[k].symbol} ${SIGNS[k].name}`;
 // Star signs follow Settings → Star signs (symbol, constellation or both).
 const signPattern = (k, s = store.load().settings) => makePattern.sign(k, s.signShow, s.signGrid);
@@ -124,7 +126,7 @@ function defaultFor(m, s) {
   if (m === "cards" && s.forceCard) {
     const value = s.forceCard.slice(0, -1), suit = s.forceCard.slice(-1);
     if (VALUE_ORDER.includes(value) && SUITS[suit])
-      return { value, suit, label: value + SUITS[suit].symbol, pattern: makePattern.card(value, suit) };
+      return { value, suit, label: value + SUITS[suit].symbol, pattern: cardPattern(value, suit, s) };
   }
   if (m === "numbers" && /^\d{1,2}$/.test(s.forceNumber))
     return { digits: [...s.forceNumber].map(Number), label: s.forceNumber, pattern: makePattern.number(s.forceNumber) };
@@ -190,7 +192,7 @@ function cards(panel, def) {
     values.append(keyed(v, v, () => {
       value = v;
       update();
-      if (suit && confirmOn) choose(makePattern.card(value, suit), value + SUITS[suit].symbol);
+      if (suit && confirmOn) choose(cardPattern(value, suit), value + SUITS[suit].symbol);
     }));
   }
   for (const s of SUIT_ORDER) {
@@ -198,7 +200,7 @@ function cards(panel, def) {
       if (!value) return (st.textContent = "Pick a value first");
       suit = s;
       update();
-      choose(makePattern.card(value, s), value + SUITS[s].symbol);
+      choose(cardPattern(value, s), value + SUITS[s].symbol);
     }, s === "H" || s === "D" ? "red" : ""));
   }
   update();

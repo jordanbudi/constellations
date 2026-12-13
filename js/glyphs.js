@@ -64,10 +64,14 @@ export const VALUE_ORDER = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "
 
 // Suits (shown in the bottom grid).
 export const SUITS = {
-  S: { name: "Spades", symbol: "♠", rows: ["...#...", "..###..", ".#####.", "#######", "#######", "...#...", "..###.."] },
-  H: { name: "Hearts", symbol: "♥", rows: [".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..."] },
-  C: { name: "Clubs", symbol: "♣", rows: ["..###..", "..###..", "##.#.##", "#######", "##.#.##", "...#...", "..###.."] },
-  D: { name: "Diamonds", symbol: "♦", rows: ["...#...", "..###..", ".#####.", "#######", ".#####.", "..###..", "...#..."] },
+  S: { name: "Spades", symbol: "♠", rows: ["...#...", "..###..", ".#####.", "#######", "#######", "...#...", "..###.."],
+    hollow: ["...#...", "..#.#..", ".#...#.", "#.....#", "###.###", "...#...", "..###.."] },
+  H: { name: "Hearts", symbol: "♥", rows: [".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..."],
+    hollow: [".##.##.", "#..#..#", "#.....#", "#.....#", ".#...#.", "..#.#..", "...#..."] },
+  C: { name: "Clubs", symbol: "♣", rows: ["..###..", "..###..", "##.#.##", "#######", "##.#.##", "...#...", "..###.."],
+    hollow: ["..###..", "..#.#..", "###.###", "#.....#", "###.###", "...#...", "..###.."] },
+  D: { name: "Diamonds", symbol: "♦", rows: ["...#...", "..###..", ".#####.", "#######", ".#####.", "..###..", "...#..."],
+    hollow: ["...#...", "..#.#..", ".#...#.", "#.....#", ".#...#.", "..#.#..", "...#..."] },
 };
 export const SUIT_ORDER = ["S", "H", "C", "D"];
 
@@ -107,7 +111,9 @@ export function allOnPattern() {
 
 // Ready-made patterns for each mode.
 export const makePattern = {
-  card: (value, suit) => patternFrom(VALUES[value], SUITS[suit].rows),
+  // style: "filled" (default) or "hollow" (outlined suit, Settings → Cards).
+  card: (value, suit, style = "filled") =>
+    patternFrom(VALUES[value], style === "hollow" ? SUITS[suit].hollow : SUITS[suit].rows),
   // Takes a number (shown as two digits, 7 → "07") or a string of one or two
   // digits ("7" → a single digit on the top grid, "07" → two digits).
   number: (n) => {
