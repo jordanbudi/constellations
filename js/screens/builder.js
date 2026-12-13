@@ -70,12 +70,41 @@ export function initBuilder() {
   });
 
   // ---- image view
-  $("builder-svg").addEventListener("click", (e) => {
-    const i = e.target.dataset?.i;
-    if (i === undefined) return;
-    pattern[+i] = !pattern[+i];
+  // Tap a dot to flip it, or press and drag to paint: the first dot decides
+  // whether the drag turns dots on or off, and every dot the finger passes
+  // over gets that state.
+  const svg = $("builder-svg");
+  let painting = null; // true = turning on, false = turning off
+  const dotAt = (e) => {
+    const m = svg.getScreenCTM();
+    if (!m || !circles.length) return -1;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    let best = -1, bestD = Infinity;
+    circles.forEach((c, i) => {
+      const d = Math.hypot(c.cx.baseVal.value - p.x, c.cy.baseVal.value - p.y);
+      if (d < bestD) (bestD = d), (best = i);
+    });
+    // Only count it when the finger is on or right beside the dot.
+    return bestD <= circles[0].r.baseVal.value * 1.35 ? best : -1;
+  };
+  svg.addEventListener("pointerdown", (e) => {
+    const i = dotAt(e);
+    if (i < 0) return;
+    painting = !pattern[i];
+    pattern[i] = painting;
     paint();
+    svg.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
   });
+  svg.addEventListener("pointermove", (e) => {
+    if (painting === null) return;
+    const i = dotAt(e);
+    if (i >= 0 && pattern[i] !== painting) {
+      pattern[i] = painting;
+      paint();
+    }
+  });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) svg.addEventListener(ev, () => (painting = null));
   $("builder-clear").addEventListener("click", () => setPattern(emptyPattern()));
   $("builder-clear-top").addEventListener("click", () => {
     for (let i = 0; i < HOLES_PER_GRID; i++) pattern[i] = false;

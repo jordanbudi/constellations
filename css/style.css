@@ -257,7 +257,7 @@ label.stack input { margin-top: 4px; }
 .tile .thumb { height: 84px; width: auto; border-radius: 4px; outline: 1px solid var(--line); }
 .tile span { font-size: 0.85rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .builder-wrap { display: flex; justify-content: center; margin: 8px 0; }
-#builder-svg { width: min(100%, calc((100dvh - 320px) / 1.586), 420px); height: auto; touch-action: manipulation; }
+#builder-svg { width: min(100%, calc((100dvh - 320px) / 1.586), 420px); height: auto; touch-action: none; }
 .b-card { fill: #111; stroke: #333; stroke-width: 0.6; }
 .b-grid { fill: none; stroke: #2a3550; stroke-width: 0.4; stroke-dasharray: 1 1; }
 .b-dot { fill: #1e2533; stroke: #3a465e; stroke-width: 0.4; cursor: pointer; }
