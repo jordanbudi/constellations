@@ -113,7 +113,7 @@ const FIELDS = [
       ["auto", "Detect automatically"],
       ["on", "Yes"],
       ["off", "No"],
-    ], help: "Only matters if your phone's Invert Colors accessibility setting is on (iPhone: Smart Invert or Classic Invert. Android: Color inversion). It would turn the reveal into black dots on a white card, so the app flips the card and dots back.\nIf Test dots shows black dots on white while your phone is inverted, choose Yes. If they look wrong while it isn't, choose No." },
+    ], help: "Only matters if your phone's Invert Colors accessibility setting is on (iPhone: Smart Invert or Classic Invert. Android: Color inversion). It would turn the reveal into black dots on a white card, so the app flips the card and dots back.\nDetect automatically doesn't work on every phone (iPhone often doesn't report it, and Android never does). If Test dots shows black dots on a white card while your phone is inverted, choose Yes. If they look wrong while it isn't inverted, choose No." },
   { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×",
     help: "Bigger dots forgive small alignment errors but can light the edges of nearby decoy holes." },
   { key: "dotColor", label: "Dot color", type: "color" },

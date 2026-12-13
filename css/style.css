@@ -78,13 +78,23 @@ html, body {
 :root.invert-fix #stage-canvas, :root.invert-fix #calib-canvas { filter: invert(1); }
 
 /* Sun/moon toggle at the top right of each menu screen. */
-.top { position: relative; padding-right: 52px; }
+.top { position: relative; padding-right: 92px; margin-bottom: 24px; }
 .theme-btn {
-  position: absolute; top: 0; right: 0;
-  width: var(--tap); padding: 0;
-  font-size: 1.2rem; line-height: 1;
-  border-radius: 50%;
+  position: absolute; top: 50%; right: 0; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 2px;
+  width: 80px; min-height: 0; height: 40px; padding: 3px;
+  border-radius: 20px;
 }
+.top:has(> .notice:not([hidden])) .theme-btn { top: 0; transform: none; }
+.theme-btn:active { transform: translateY(-50%) scale(0.97); }
+.theme-btn span {
+  flex: 1; height: 100%; display: grid; place-items: center;
+  border-radius: 17px; color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+}
+.theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn .moon svg { fill: currentColor; stroke: none; }
+.theme-btn[data-on="light"] .sun, .theme-btn[data-on="dark"] .moon { background: var(--accent); color: var(--on-accent); }
 
 /* ---- screens ---- */
 
@@ -127,7 +137,7 @@ html, body {
 /* Pickers sit at the bottom of the screen, in thumb reach. */
 #home .panel { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 16px; }
 
-.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 h1 { font-size: 1.6rem; margin: 0; letter-spacing: 0.02em; }
 h2 { font-size: 1.3rem; margin: 0; }
 h3 { font-size: 1rem; margin: 24px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -342,4 +352,4 @@ details.section .field:last-child { border-bottom: none; }
 .callout.good { border-color: #7ddc9a88; background: #7ddc9a1a; }
 #calib-lock { white-space: nowrap; font-size: 0.82rem; }
 /* The home calibrate card spans the full width under the toggle. */
-.top > .notice { margin-right: -52px; width: calc(100% + 52px); }
+.top > .notice { margin-right: -92px; width: calc(100% + 92px); margin-top: 4px; }
