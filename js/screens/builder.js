@@ -292,9 +292,12 @@ export function parseSeed(raw) {
     const [a, b] = t.slice(2).replace(/[^A-Z]/g, "");
     return a ? makePattern.initials(a, b) : null;
   }
-  const signKey = Object.keys(SIGNS).find((k) => k.toUpperCase() === t);
+  // Names may come with extra symbols or emoji ("Capricorn ♑"), so match
+  // on the letters alone, or on a zodiac symbol by itself.
+  const word = t.replace(/[^A-Z]/g, "");
+  const signKey = Object.keys(SIGNS).find((k) => k.toUpperCase() === word || raw.includes(SIGNS[k].symbol));
   if (signKey) return makePattern.sign(signKey);
-  const espKey = Object.keys(ESP).find((k) => k.toUpperCase() === t);
+  const espKey = Object.keys(ESP).find((k) => k.toUpperCase() === word);
   if (espKey) return makePattern.esp(espKey);
   if (/^\d{1,2}$/.test(t)) return makePattern.number(t); // "7" one digit, "07" two
   const m = t.match(/^(A|10|[2-9]|J|Q|K)([SHCD])$/);
