@@ -79,6 +79,9 @@ export function drawDots(ctx, pattern, state, opacity = 1) {
   ctx.restore();
 }
 
+// Where the card's larger corner hole sits, in card units (measured off a photo).
+const BIG_HOLE = { u: 0.093, v: 0.062 };
+
 // Draws the card-shaped placement guide.
 //   style: "guide"  – soft gray card, used on stage for the first tap
 //          "calibrate" – brighter outline with a crosshair, used while calibrating
@@ -116,6 +119,17 @@ export function drawCardOutline(ctx, state, style = "guide") {
     ctx.lineTo(0, -h / 2 + 14);
     ctx.closePath();
     ctx.fill();
+    // The card's one big corner hole, drawn as a dashed ring so you can tell
+    // which way round the card goes: big hole at the top left. Its position
+    // is approximate (it's a guide for orientation, not for lining up).
+    const flip = state.settings.mirror ? -1 : 1;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#ffcf6b";
+    ctx.beginPath();
+    ctx.arc(flip * (BIG_HOLE.u - 0.5) * w, (BIG_HOLE.v - 0.5) * h, w * 0.045, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
   } else {
     // Stage guide. Settings: guideStyle "fill" (gray card) or "edge" (just a
     // thin line on the card's edge, which the card hides once it's lined up

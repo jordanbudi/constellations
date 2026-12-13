@@ -20,6 +20,7 @@ const screens = ["home", "stage", "calibrate", "builder", "settings"];
 
 function show(id) {
   for (const s of screens) document.getElementById(s).hidden = s !== id;
+  setScreenHeight(); // re-measure --bar-lift for the screen now showing
 }
 
 function route() {
@@ -64,9 +65,19 @@ function setScreenHeight() {
   const portrait = window.innerHeight >= window.innerWidth;
   const h = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   document.documentElement.style.setProperty("--screen-h", h + "px");
+  // In a Safari tab the full-screen layers run underneath Safari's toolbar.
+  // --bar-lift is how much of the layer is hidden there, so bottom controls
+  // (the calibration bar) can sit above it. The home-screen app has no
+  // toolbar, and reports its height unreliably, so it gets no lift.
+  const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  const visible = (window.visualViewport?.height ?? window.innerHeight) + (window.visualViewport?.offsetTop ?? 0);
+  const layer = document.querySelector(".screen.fullscreen:not([hidden])");
+  const lift = standalone || !layer ? 0 : Math.max(0, layer.getBoundingClientRect().bottom - visible);
+  document.documentElement.style.setProperty("--bar-lift", lift + "px");
 }
 setScreenHeight();
 window.addEventListener("resize", setScreenHeight);
+window.visualViewport?.addEventListener("resize", setScreenHeight);
 
 store.load();
 initHome();

@@ -97,8 +97,8 @@ const FIELDS = [
   { key: "glow", label: "Soft glow", type: "check", help: "A slight halo around each dot so the holes look like they shine." },
   { key: "patchInset", label: "Trim black reveal card in from edge", type: "range", min: 0, max: 20, step: 1, unit: "px",
     help: "Raise this if black shows around the real card during the reveal. The dots don't move." },
-  { key: "mirror", label: "Mirror (card placed face-down)", type: "check",
-    help: "Only if you lay the card on the screen back-side up." },
+  { key: "mirror", label: "Mirror (card flipped over)", type: "check",
+    help: "Only if you lay the card flipped over, with its bigger hole at the top right instead of the top left." },
 ];
 
 export function initSettings() {
@@ -111,6 +111,7 @@ export function initSettings() {
     store.update((st) => (st.backupAt = Date.now()));
     const text = store.exportJSON();
     $("backup-text").value = text;
+    $("settings-backup-nudge").hidden = true;
     try {
       await navigator.clipboard.writeText(text);
       $("backup-export").textContent = "Copied!";
@@ -119,6 +120,10 @@ export function initSettings() {
     } catch {
       $("backup-msg").textContent = "Couldn't copy automatically. Select all the text in the box, copy it, and paste it into a note.";
     }
+  });
+  $("settings-backup-go").addEventListener("click", () => {
+    $("backup-section").open = true;
+    $("backup-section").scrollIntoView({ behavior: "smooth" });
   });
   $("backup-import").addEventListener("click", () => {
     try {
@@ -155,6 +160,9 @@ export function showSettings() {
   renderGeometry();
   $("backup-export").textContent = "Create Backup Text";
   $("backup-next").hidden = true;
+  // Shown once the phone is calibrated, until the first backup is made.
+  const data = store.load();
+  $("settings-backup-nudge").hidden = !data.calibration || !!data.backupAt;
   if (jumpToBackup) {
     jumpToBackup = false;
     $("backup-section").open = true;

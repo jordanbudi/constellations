@@ -18,7 +18,6 @@ import * as store from "../storage.js";
 import { perform } from "../nav.js";
 import { thumb } from "../thumb.js";
 import { openBuilderAt } from "./builder.js";
-import { openBackup } from "./settings.js";
 import {
   VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, SIGNS, SIGN_ORDER, signForDate, makePattern,
 } from "../glyphs.js";
@@ -40,43 +39,22 @@ export function showHome() {
   renderPanel();
 }
 
-// ---- first-run prompts ---------------------------------------------------------
-// One card at the top of Home, only while something needs doing:
-//   1. not calibrated yet  → "Calibrate now"
-//   2. never backed up     → "Create backup" (or "Later", which hides it until
-//      the app is next opened)
-let backupSnoozed = false;
+// ---- first-run prompt ---------------------------------------------------------
+// A card at the top of Home until the phone is calibrated. (The reminder to
+// back up lives in Settings, where it shows once calibration is done.)
 function renderNotice() {
   const box = $("home-notice");
-  const data = store.load();
   box.innerHTML = "";
-  const card = (title, text, ...buttons) => {
-    const h = document.createElement("b");
-    h.textContent = title;
-    const p = document.createElement("p");
-    p.textContent = text;
-    const row = document.createElement("div");
-    row.className = "row";
-    row.append(...buttons);
-    box.append(h, p, row);
-    box.hidden = false;
-  };
-  if (!data.calibration) {
-    return card(
-      "Start here: calibrate",
-      "Line the app up with your card once, so the dots land exactly in the holes. Reveals won't work until this is done.",
-      button("Calibrate now", () => (location.hash = "#calibrate"), "primary")
-    );
-  }
-  if (!data.backupAt && !backupSnoozed) {
-    return card(
-      "Back up your setup",
-      "Your calibration, settings and routines live only on this phone and can be lost. It takes ten seconds to save them as text in a note.",
-      button("Create backup", openBackup, "primary"),
-      button("Later", () => ((backupSnoozed = true), renderNotice()))
-    );
-  }
-  box.hidden = true;
+  box.hidden = !!store.load().calibration;
+  if (box.hidden) return;
+  const h = document.createElement("b");
+  h.textContent = "Start here: calibrate";
+  const p = document.createElement("p");
+  p.textContent = "Grab your card and get ready to line it up with your phone, so the dots land exactly in the holes. You'll only have to do this once.";
+  const row = document.createElement("div");
+  row.className = "row";
+  row.append(button("Calibrate now", () => (location.hash = "#calibrate"), "primary"));
+  box.append(h, p, row);
 }
 
 // ---- the Ready button ---------------------------------------------------------
@@ -93,7 +71,20 @@ function choose(pattern, label, final = true) {
   paintReady();
 }
 
+// The line above the picker. While the default force is what's selected it
+// reads "Default force: K♦". Once you pick anything else it turns into a
+// "Back to default" button, and only going back brings the label back.
+let defLine = null;
+let currentDefault = null;
+function paintDefault() {
+  if (!defLine) return;
+  const onDefault = ready && ready.label === currentDefault.label;
+  defLine.textContent = onDefault ? `Default force: ${currentDefault.label}` : `‹ Back to default force (${currentDefault.label})`;
+  defLine.classList.toggle("is-link", !onDefault);
+}
+
 function paintReady() {
+  paintDefault();
   if (!readyBtn) return;
   readyBtn.disabled = !ready;
   readyBtn.textContent = ready ? `Ready to perform with ${ready.label}` : "Ready to perform with …";
@@ -107,11 +98,11 @@ function renderPanel() {
   const panel = $("mode-panel");
   panel.innerHTML = "";
   const def = defaultFor(mode, s);
+  defLine = null;
+  currentDefault = def;
   if (def) {
-    const p = document.createElement("p");
-    p.className = "default-force";
-    p.textContent = `Default force: ${def.label}`;
-    panel.append(p);
+    defLine = button("", () => defLine.classList.contains("is-link") && renderPanel(), "default-force");
+    panel.append(defLine);
   }
   ({ cards, numbers, esp, initials, signs, routines })[mode](panel, def);
   // The button shows when confirming, or when a default force is loaded
@@ -236,6 +227,7 @@ function numbers(panel, def) {
   row.className = "row";
   if (!confirmOn) row.append(button("Show", () => digits.length === 1 && perform(makePattern.number(String(digits[0])), String(digits[0])), "primary"));
   row.append(button("Clear", () => {
+    if (def) return renderPanel(); // clearing goes back to the default force
     digits = [];
     update();
     choose(null, "", false);
@@ -279,6 +271,7 @@ function initials(panel, def) {
   row.className = "row";
   if (!confirmOn) row.append(button("Show", () => letters.length === 1 && perform(makePattern.initials(letters[0], null), letters[0]), "primary"));
   row.append(button("Clear", () => {
+    if (def) return renderPanel(); // clearing goes back to the default force
     letters = [];
     update();
     choose(null, "", false);

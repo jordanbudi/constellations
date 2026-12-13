@@ -171,7 +171,9 @@ textarea { min-height: 6em; margin-top: 8px; }
   position: absolute;
   left: calc(var(--sal) + 8px);
   right: calc(var(--sar) + 8px);
-  bottom: calc(var(--sab) + 8px);
+  /* --bar-lift (set in app.js) raises the bar above Safari's own toolbar when
+     the app runs in a Safari tab instead of from the home screen. */
+  bottom: calc(var(--sab) + 8px + var(--bar-lift, 0px));
   padding: 6px;
   border-radius: 16px;
   background: rgba(21, 25, 34, 0.92);
@@ -262,7 +264,9 @@ html:has(.screen.fullscreen:not([hidden])) body {
 .field.disabled .field-help { opacity: 0.7; }
 
 /* ---- default force & Ready button ---- */
-.default-force { margin: 0 0 8px; text-align: center; color: var(--accent); font-size: 0.9rem; }
+.default-force { margin: 0 0 8px; align-self: center; border: none; background: none; min-height: 32px; color: var(--accent); font-size: 0.9rem; }
+.default-force.is-link { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.default-force:not(.is-link):active { transform: none; }
 #home .panel > button.ready { width: 100%; margin-top: 8px; min-height: 56px; font-size: 1.1rem; }
 button.primary:disabled { background: var(--panel); color: var(--muted); border-color: var(--line); opacity: 0.7; }
 
@@ -287,3 +291,4 @@ details.section .field:last-child { border-bottom: none; }
 .notice p { margin: 4px 0 8px; color: var(--text); }
 .notice .row { margin: 0; }
 .callout.good { border-color: #7ddc9a88; background: #7ddc9a1a; }
+#calib-lock { white-space: nowrap; font-size: 0.82rem; }

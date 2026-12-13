@@ -51,7 +51,7 @@
   <section id="calibrate" class="screen fullscreen" hidden>
     <canvas id="calib-canvas"></canvas>
     <div class="calib-help" id="calib-help">
-      Lay the card on the screen, front up. Drag, pinch and twist to get close, then tap <b>Unlocked</b> to lock it and finish with the arrow buttons (hold to repeat). If one grid of dots is still off, pick <b>Top grid</b> or <b>Bottom grid</b> and nudge just that grid.
+      Lay the card on the screen with its <b>bigger hole at the top left</b> (the yellow dashed ring shows where). Drag, pinch and twist to get close, then tap <b>Unlocked</b> to lock it and finish with the arrow buttons (hold to repeat). If one grid of dots is still off, pick <b>Top grid</b> or <b>Bottom grid</b> and nudge just that grid.
     </div>
     <button id="calib-show" class="calib-show" hidden>Show controls</button>
     <div class="calib-bar" id="calib-bar">
@@ -160,13 +160,19 @@
     <details class="section howto">
       <summary>How to use</summary>
       <ol class="howto-list">
-        <li><b>Calibrate</b> once per phone: lay the card on the screen and line up the outline.</li>
+        <li><b>Calibrate</b> once per phone: lay the card on the screen, bigger hole at the top left, and line up the outline.</li>
         <li>Pick a mode and tap what to reveal. The screen goes to your background.</li>
         <li>Tap once to see where the card goes, then lay the card down. The stars light up after the delay.</li>
         <li>To leave the stage, tap the bottom-left corner (it's an invisible button). Before your first tap, or after the reveal, holding anywhere for 1.5 seconds also works.</li>
-        <li><b>Back up early</b>, and again after any change you'd hate to redo (see Backup below).</li>
+        <li>Once it's all set up the way you like, <b>back up</b> (see Backup below), and again after any change you'd hate to redo.</li>
       </ol>
     </details>
+
+    <div id="settings-backup-nudge" class="notice" hidden>
+      <b>Not backed up yet</b>
+      <p>Once your calibration and settings are the way you like them, save a backup. Your setup lives only on this phone and can be lost.</p>
+      <div class="row"><button id="settings-backup-go" type="button">Go to Backup</button></div>
+    </div>
 
     <form id="settings-form" class="form"></form>
 
