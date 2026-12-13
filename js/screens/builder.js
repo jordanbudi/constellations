@@ -88,7 +88,7 @@ export function initBuilder() {
   $("builder-load").addEventListener("click", () => {
     const p = parseSeed($("builder-seed").value);
     if (p) setPattern(p);
-    else say("Couldn't read that. Try QH, 10S, 7, 42, star, leo, JB, or i:JS.");
+    else say("Couldn't read that. Try QH, QHh (hollow), 10S, 7, 42, star, leo, JB, or i:JS.");
   });
   $("builder-preview").addEventListener("click", () => perform([...pattern]));
   $("builder-save").addEventListener("click", saveImage);
@@ -300,8 +300,9 @@ export function parseSeed(raw) {
   const espKey = Object.keys(ESP).find((k) => k.toUpperCase() === word);
   if (espKey) return makePattern.esp(espKey);
   if (/^\d{1,2}$/.test(t)) return makePattern.number(t); // "7" one digit, "07" two
-  const m = t.match(/^(A|10|[2-9]|J|Q|K)([SHCD])$/);
-  if (m && VALUES[m[1]] && SUITS[m[2]]) return makePattern.card(m[1], m[2]);
+  // A trailing "h" asks for the hollow suit: QHh, 10Sh.
+  const m = t.match(/^(A|10|[2-9]|J|Q|K)([SHCD])(H?)$/);
+  if (m && VALUES[m[1]] && SUITS[m[2]]) return makePattern.card(m[1], m[2], m[3] ? "hollow" : "filled");
   if (/^[A-Z]{1,2}$/.test(t) && CHARS[t[0]]) return makePattern.initials(t[0], t[1]);
   return null;
 }

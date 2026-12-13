@@ -239,13 +239,27 @@ function numbers(panel, def) {
   panel.append(st, pad, row);
 }
 
+// ESP buttons use drawn icons (not text symbols) so all five are the same
+// size. Waves shows two waves, like the reveal.
+const icon = (body) => `<svg class="esp-icon" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+const ESP_ICONS = {
+  circle: icon('<circle cx="12" cy="12" r="9"/>'),
+  cross: icon('<path d="M12 3v18M3 12h18"/>'),
+  waves: icon('<path d="M3 9c3-4 6-4 9 0s6 4 9 0M3 17c3-4 6-4 9 0s6 4 9 0"/>'),
+  square: icon('<rect x="3.5" y="3.5" width="17" height="17"/>'),
+  star: icon('<path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3-4.8-4.3 6.4-.7z"/>'),
+};
+
 function esp(panel, def) {
   const g = grid(5, "big");
   for (const k of ESP_ORDER) {
-    g.append(keyed(ESP[k].symbol, k, () => {
+    const b = keyed("", k, () => {
       mark(g, k);
       choose(makePattern.esp(k), `${ESP[k].symbol} ${ESP[k].name}`);
-    }));
+    });
+    b.innerHTML = ESP_ICONS[k];
+    b.setAttribute("aria-label", ESP[k].name);
+    g.append(b);
   }
   if (def) mark(g, def.key);
   panel.append(status("Tap a symbol (top grid only)"), g);

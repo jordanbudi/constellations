@@ -191,6 +191,7 @@ textarea { min-height: 6em; margin-top: 8px; }
 .pick-grid { display: grid; gap: 10px; margin-bottom: 12px; }
 .pick-grid button { padding: 0; min-height: 56px; border-radius: 14px; font-size: 1.25rem; }
 .pick-grid.big button { min-height: 64px; font-size: 1.7rem; }
+.esp-icon { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
 
 .toolbar {
   position: sticky;
