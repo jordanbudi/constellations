@@ -66,9 +66,9 @@ let confirmOn = false;
 
 // Called by each picker. `final` = this tap finishes the pick (with confirm
 // off, that's when we go to the stage).
-function choose(pattern, label, final = true) {
-  if (!confirmOn && final) return perform(pattern, label);
-  ready = pattern ? { pattern, label } : null;
+function choose(pattern, label, final = true, color = "") {
+  if (!confirmOn && final) return perform(pattern, label, color);
+  ready = pattern ? { pattern, label, color } : null;
   paintReady();
 }
 
@@ -110,7 +110,7 @@ function renderPanel() {
   // (so the default is always one tap away).
   readyBtn = null;
   if (confirmOn || def) {
-    readyBtn = button("", () => ready && perform(ready.pattern, ready.label), "primary ready");
+    readyBtn = button("", () => ready && perform(ready.pattern, ready.label, ready.color), "primary ready");
     panel.append(readyBtn);
     if (def) ready = { pattern: def.pattern, label: def.label };
     paintReady();
@@ -395,14 +395,15 @@ function routines(panel) {
     st.textContent = r.name;
     const tiles = document.createElement("div");
     tiles.className = "tiles";
+    const colorsOn = store.load().settings.customColors !== false;
     for (const img of r.images) {
       const b = keyed("", img.id, () => {
         mark(tiles, img.id);
-        choose(img.pattern, img.name);
+        choose(img.pattern, img.name, true, img.color || "");
       }, "tile");
       const cap = document.createElement("span");
       cap.textContent = img.name;
-      b.append(thumb(img.pattern), cap);
+      b.append(thumb(img.pattern, colorsOn ? img.color : ""), cap);
       tiles.append(b);
     }
     body.append(tiles);

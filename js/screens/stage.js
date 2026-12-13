@@ -48,7 +48,7 @@ function layoutStage() {
   setRotatedLayer(el);
 }
 
-export function startStage(pattern, { onExit, test = false } = {}) {
+export function startStage(pattern, { onExit, test = false, color = "" } = {}) {
   const state = store.load();
   window.scrollTo(0, 0);
   applyBackground(state.settings);
@@ -58,6 +58,7 @@ export function startStage(pattern, { onExit, test = false } = {}) {
   run = {
     repaint: null, // redraws whatever is on screen now (used after a resize/rotation)
     pattern,
+    color, // a custom routine image's own color ("" = the usual dot color)
     onExit,
     test,
     phase: "idle", // idle → guide → waiting → in → hold → out → done
@@ -76,7 +77,7 @@ export function startStage(pattern, { onExit, test = false } = {}) {
   if (test) {
     run.repaint = () => {
       drawSilhouette(ctx, state, 1);
-      drawDots(ctx, pattern, state, 1);
+      drawDots(ctx, pattern, state, 1, color);
     };
     run.repaint();
     run.phase = "done";
@@ -127,7 +128,7 @@ function onTap() {
 function paintReveal(r, state, opacity) {
   r.repaint = () => {
     drawSilhouette(ctx, state, opacity);
-    drawDots(ctx, r.pattern, state, opacity);
+    drawDots(ctx, r.pattern, state, opacity, r.color);
   };
   clear(ctx, true);
   r.repaint();

@@ -265,7 +265,11 @@ label.stack input { margin-top: 4px; }
 .b-card { fill: #111; stroke: #333; stroke-width: 0.6; }
 .b-grid { fill: none; stroke: #2a3550; stroke-width: 0.4; stroke-dasharray: 1 1; }
 .b-dot { fill: #1e2533; stroke: #3a465e; stroke-width: 0.4; cursor: pointer; }
-.b-dot.on { fill: #fff; stroke: #fff; filter: drop-shadow(0 0 1.2px #fff); }
+.b-dot.on { fill: var(--dot-on, #fff); stroke: var(--dot-on, #fff); filter: drop-shadow(0 0 1.2px var(--dot-on, #fff)); }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0; }
+.swatch { width: 40px; height: 40px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid var(--line); font-size: 0.75rem; }
+.swatch[data-color=""] { width: auto; padding: 0 14px; border-radius: 20px; }
+.swatch.selected { outline: 3px solid var(--accent, #3b5bdb); outline-offset: 2px; }
 
 /* ---- settings ---- */
 

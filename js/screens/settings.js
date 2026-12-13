@@ -90,6 +90,10 @@ const FIELDS = [
       ["both", "Both grids (shown twice)"],
     ], when: (s) => s.signShow !== "both", help: "Only used when showing one of them." },
 
+  { section: "Custom Routines" },
+  { key: "customColors", label: "Use custom routine colors", type: "check",
+    help: "In the Builder, each image of a custom routine can have its own reveal color (say, red for Fire and blue for Water).\nWhen On: an image with its own color is revealed in that color. Images without one use the dot color under Display → Look.\nWhen Off: every reveal uses the dot color under Display → Look, and the image colors are kept for later." },
+
   { group: "Performance & Reveal" },
   { section: "Timing" },
   { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s",

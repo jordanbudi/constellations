@@ -3,13 +3,14 @@
 let pending = null;
 
 // Show `pattern` (98 booleans) on the stage. `label` (e.g. "Q♥") is for
-// callers' own display; the stage doesn't use it.
-export function perform(pattern, label = "") {
-  pending = pattern;
+// callers' own display; the stage doesn't use it. `color` is a custom routine
+// image's own reveal color ("" = the usual dot color).
+export function perform(pattern, label = "", color = "") {
+  pending = { pattern, color };
   location.hash = "#stage";
 }
 
-// Used by the router: takes the waiting pattern (once).
+// Used by the router: takes the waiting { pattern, color } (once).
 export function takePending() {
   const p = pending;
   pending = null;

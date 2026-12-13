@@ -57,19 +57,22 @@ export function drawSilhouette(ctx, state, opacity = 1) {
 }
 
 // Draws the lit holes of `pattern` (98 booleans) at the given opacity (0–1).
-export function drawDots(ctx, pattern, state, opacity = 1) {
+// `color` is a custom routine image's own color; it wins over the dot color
+// unless Settings → Custom Routines → colors is turned off.
+export function drawDots(ctx, pattern, state, opacity = 1, color = "") {
   const { calibration: calib, geometry: geo, settings } = state;
   if (!calib || opacity <= 0) return;
   const r = (pitchPx(calib, geo) * 0.6 * settings.dotScale) / 2;
   const holes = holePositions(geo);
   ctx.save();
   ctx.globalAlpha = opacity;
-  ctx.fillStyle = settings.dotColor;
+  const dotColor = (settings.customColors !== false && color) || settings.dotColor;
+  ctx.fillStyle = dotColor;
   // Soft glow: a blurred halo. glowStrength (0.5–4) widens it, and above 1
   // the dots are drawn again on top so the halo stacks up brighter.
   const strength = settings.glow ? settings.glowStrength ?? 1 : 0;
   if (strength > 0) {
-    ctx.shadowColor = settings.dotColor;
+    ctx.shadowColor = dotColor;
     ctx.shadowBlur = r * 1.2 * strength;
   }
   const passes = Math.max(1, Math.round(strength));

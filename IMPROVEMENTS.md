@@ -42,6 +42,7 @@ on an iPhone 17 Pro.
 ## Building routines
 
 - **Tap dots on or off.** No drawing or erasing.
+- **Colored reveals.** Each image in a custom routine can have its own reveal color (red for Fire, green for Yes), and the color travels with the routine when you share it. One setting turns all image colors off.
 - **Routines hold many images.** A routine is a named set, like your own version of Cards or ESP. Each image has a name and a thumbnail.
 - **Start from a built-in.** Load any card, number, symbol, sign or initials into the grid and tweak it.
 - **Duplicate and preview.** Copy an image to make a variation, and preview it on the stage before you save.

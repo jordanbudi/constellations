@@ -32,10 +32,10 @@ function route() {
   switch (hash) {
     case "stage":
     {
-      const pattern = takePending();
-      if (!pattern) return (location.hash = "#home");
+      const next = takePending();
+      if (!next) return (location.hash = "#home");
       show("stage");
-      startStage(pattern, { onExit: () => (location.hash = "#home") });
+      startStage(next.pattern, { color: next.color, onExit: () => (location.hash = "#home") });
       break;
     }
     case "test":

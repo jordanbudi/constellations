@@ -5,7 +5,7 @@ import { holePositions } from "./geometry.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export function thumb(pattern) {
+export function thumb(pattern, color = "") {
   const geo = store.load().geometry;
   const W = 100, H = 100 * geo.aspect;
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -21,7 +21,7 @@ export function thumb(pattern) {
     c.setAttribute("cx", u * W);
     c.setAttribute("cy", v * H);
     c.setAttribute("r", r);
-    c.setAttribute("fill", "#fff");
+    c.setAttribute("fill", color || "#fff");
     svg.append(c);
   });
   return svg;

@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS = {
   guideStaySec: 2,
   dotScale: 1.0, // lit dot diameter as a fraction of hole spacing × 0.6
   dotColor: "#ffffff",
+  customColors: true, // custom routine images may reveal in their own color
   glow: true, // soft glow around each dot
   glowStrength: 1, // 0.5–4: how wide and bright the glow is
   mirror: false, // turn on if you place the card face-down on the screen

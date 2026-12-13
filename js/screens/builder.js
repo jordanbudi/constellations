@@ -24,6 +24,14 @@ let view = "list";
 let routineId = null; // routine open in the routine/image views
 let imageId = null; // image being edited; null = a new, unsaved image
 let pattern = emptyPattern();
+let color = ""; // this image's own reveal color ("" = the usual dot color)
+
+// Reveal colors offered for an image. Bright, so they show through the holes.
+const COLORS = [
+  ["", "Default"], ["#ff3b30", "Red"], ["#ff9500", "Orange"], ["#ffd60a", "Yellow"], ["#34c759", "Green"],
+  ["#32ade6", "Blue"], ["#bf5af2", "Purple"], ["#ff6eb4", "Pink"],
+];
+const validColor = (c) => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : "");
 let circles = [];
 
 const routines = () => store.load().routines;
@@ -121,7 +129,22 @@ export function initBuilder() {
     if (p) setPattern(p);
     else say("Couldn't read that. Try QH, QHh (hollow), 10S, 7, 42, star, leo, JB, or i:JS.");
   });
-  $("builder-preview").addEventListener("click", () => perform([...pattern]));
+  $("builder-preview").addEventListener("click", () => perform([...pattern], "", color));
+  for (const [value, name] of COLORS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch";
+    b.dataset.color = value;
+    b.title = name;
+    b.setAttribute("aria-label", name);
+    if (value) b.style.background = value;
+    else b.textContent = "Default";
+    b.addEventListener("click", () => {
+      color = value;
+      paint();
+    });
+    $("builder-colors").append(b);
+  }
   $("builder-save").addEventListener("click", saveImage);
   $("b-duplicate-image").addEventListener("click", () => {
     const r = currentRoutine();
@@ -212,7 +235,7 @@ function renderRoutine() {
     b.className = "tile";
     const cap = document.createElement("span");
     cap.textContent = img.name;
-    b.append(thumb(img.pattern), cap);
+    b.append(thumb(img.pattern, img.color), cap);
     b.onclick = () => editImage(img.id);
     box.append(b);
   }
@@ -225,6 +248,7 @@ function editImage(id) {
   imageId = id;
   const img = id && currentRoutine().images.find((i) => i.id === id);
   pattern = img ? [...img.pattern] : emptyPattern();
+  color = img ? validColor(img.color) : "";
   $("builder-name").value = img ? img.name : "";
   say("");
   show("image");
@@ -249,8 +273,9 @@ function saveImage() {
     if (existing) {
       existing.name = name;
       existing.pattern = [...pattern];
+      existing.color = color;
     } else {
-      rr.images.push({ id: newId(), name, pattern: [...pattern] });
+      rr.images.push({ id: newId(), name, pattern: [...pattern], color });
     }
   });
   show("routine");
@@ -324,6 +349,8 @@ function drawCard() {
 
 function paint() {
   circles.forEach((c, i) => c.setAttribute("class", pattern[i] ? "b-dot on" : "b-dot"));
+  $("builder-svg").style.setProperty("--dot-on", color || "#fff");
+  for (const b of $("builder-colors").children) b.classList.toggle("selected", b.dataset.color === color);
 }
 
 // Turns text like "QH", "10s", "42", "star", "JB" or "i:JS" into a pattern.
@@ -353,14 +380,15 @@ export function parseSeed(raw) {
 // Save as new: always creates a separate routine (the original stays as is).
 // ---- sharing ------------------------------------------------------------------
 // Routines are shared as a short text: a "constellations-routines" header,
-// then each routine's name and its images (name + 98 dots as 0s and 1s).
+// then each routine's name and its images (name + 98 dots as 0s and 1s, plus
+// the image's own color if it has one).
 
 const toDots = (p) => p.map((b) => (b ? "1" : "0")).join("");
 
 const routineText = (list) =>
   JSON.stringify({
     "constellations-routines": 2,
-    routines: list.map((r) => ({ name: r.name, images: r.images.map((i) => ({ name: i.name, dots: toDots(i.pattern) })) })),
+    routines: list.map((r) => ({ name: r.name, images: r.images.map((i) => ({ name: i.name, dots: toDots(i.pattern), ...(validColor(i.color) ? { color: validColor(i.color) } : {}) })) })),
   });
 
 // Opens the iPhone share sheet (Messages, Notes, AirDrop…) with the routine
@@ -412,7 +440,7 @@ function importRoutines() {
   // Older text (before r23): a flat list of single patterns.
   if (incoming.some(ok)) incoming = [{ name: "Shared", images: incoming.filter(ok) }];
   const sameImages = (mine, theirs) =>
-    mine.length === theirs.length && mine.every((x, n) => x.name === theirs[n].name && toDots(x.pattern) === theirs[n].dots);
+    mine.length === theirs.length && mine.every((x, n) => x.name === theirs[n].name && toDots(x.pattern) === theirs[n].dots && validColor(x.color) === validColor(theirs[n].color));
   const added = [], renamed = [], skipped = [];
   store.update((s) => {
     for (const r of incoming) {
@@ -427,7 +455,7 @@ function importRoutines() {
       s.routines.push({
         id: newId(),
         name,
-        images: images.map((i) => ({ id: newId(), name: String(i.name || "Image"), pattern: [...i.dots].map((c) => c === "1") })),
+        images: images.map((i) => ({ id: newId(), name: String(i.name || "Image"), pattern: [...i.dots].map((c) => c === "1"), color: validColor(i.color) })),
       });
       (name === wanted ? added : renamed).push(name === wanted ? name : `"${wanted}" as "${name}"`);
     }
