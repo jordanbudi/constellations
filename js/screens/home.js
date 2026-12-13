@@ -9,7 +9,7 @@
 // Two ways to finish (Settings → Picking → "Confirm before performing"):
 //   off  the last tap of a pick goes straight to the stage
 //   on   picks only select; the "Ready to perform with …" button at the
-//        bottom goes to the stage, and stays greyed out until the pick is
+//        bottom goes to the stage, and stays grayed out until the pick is
 //        complete. Re-tap anything to change it; no extra screen.
 // A default force (Settings → Default forces) starts pre-selected, so the
 // Ready button is live the moment you open that mode.
@@ -17,6 +17,7 @@
 import * as store from "../storage.js";
 import { perform } from "../nav.js";
 import { thumb } from "../thumb.js";
+import { openBuilderAt } from "./builder.js";
 import {
   VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, SIGNS, SIGN_ORDER, signForDate, makePattern,
 } from "../glyphs.js";
@@ -311,8 +312,10 @@ function signs(panel, def) {
 let openRoutine = null; // id of the routine whose images are showing
 function routines(panel) {
   const list = store.load().routines.filter((r) => r.images.length);
+  // A quiet link to where routines are made, edited and shared.
+  const manage = (text, id = null) => button(text, () => openBuilderAt(id), "quiet-link");
   if (!list.length) {
-    panel.append(status("No routines yet. Make one in the Builder."));
+    panel.append(status("No routines yet."), manage("Make one in the Builder ›"));
     return;
   }
   const st = status("");
@@ -333,7 +336,7 @@ function routines(panel) {
         li.append(b);
         ul.append(li);
       }
-      body.append(ul);
+      body.append(ul, manage("Edit or share routines ›"));
       return;
     }
     st.textContent = r.name;
@@ -350,7 +353,11 @@ function routines(panel) {
       tiles.append(b);
     }
     body.append(tiles);
-    if (list.length > 1) body.append(button("‹ Routines", () => ((openRoutine = null), choose(null, "", false), draw())));
+    const row = document.createElement("div");
+    row.className = "row between";
+    if (list.length > 1) row.append(button("‹ Routines", () => ((openRoutine = null), choose(null, "", false), draw())));
+    row.append(manage("Edit or share this routine ›", r.id));
+    body.append(row);
   };
   draw();
   panel.append(st, body);

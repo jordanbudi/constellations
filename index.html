@@ -93,13 +93,13 @@
       <button id="b-new-routine" class="primary wide">+ New routine</button>
 
       <details class="section">
-        <summary>Share routines with someone</summary>
-        <p class="hint">Copies all your routines as text: send it by Messages or keep it in a note. Pasting someone's text adds their routines to yours and leaves your calibration and settings alone.</p>
-        <div class="row">
-          <button id="routines-export">Copy all as text</button>
-          <button id="routines-import">Add from pasted text</button>
-        </div>
-        <textarea id="routines-text" rows="3" placeholder="Routine text appears here, or paste some in"></textarea>
+        <summary>Share or add routines</summary>
+        <p class="hint"><b>To send one routine</b>, open it and tap Share this routine. <b>Share all</b> sends every routine at once. Routines travel as text, by Messages or in a note.</p>
+        <button id="routines-export" class="wide">Share all routines</button>
+        <p class="hint"><b>Got routine text from someone?</b> Paste it in the box and tap Add. Their routines are added to yours and nothing of yours is replaced. If a name is already taken, theirs is added with a number after it.</p>
+        <textarea id="routines-text" rows="3" placeholder="Paste routine text here"></textarea>
+        <button id="routines-import" class="wide">Add pasted routines</button>
+        <p class="hint" id="routines-import-msg"></p>
       </details>
     </div>
 
@@ -108,9 +108,12 @@
       <label class="stack">Routine name
         <input id="b-routine-name" placeholder="e.g. Movie posters" autocomplete="off" autocorrect="off" spellcheck="false">
       </label>
+      <p class="hint warn" id="b-name-msg"></p>
       <p class="hint">Tap an image to change it. These are the choices you'll see under Home → Routines.</p>
       <div id="b-images" class="tiles"></div>
       <button id="b-add-image" class="primary wide">+ Add image</button>
+      <button id="b-share-routine" class="wide">Share this routine</button>
+      <p class="hint" id="b-share-msg"></p>
       <button id="b-delete-routine" class="danger wide">Delete this routine</button>
     </div>
 

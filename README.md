@@ -22,7 +22,7 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
    out of the way; **Show controls** (bottom-left) brings them back. Tap **Save**.
 3. **Test dots** lights all 98 reveal holes so you can check calibration.
 4. **Perform.** Pick a mode and tap what to reveal. The screen goes to the stage:
-   - 1st tap: a grey card outline appears. Place the card on it.
+   - 1st tap: a gray card outline appears. Place the card on it.
    - When the card touches down, the outline disappears, so the spectator
      sees light through every hole. Settings → Card outline can keep it for a
      few seconds or until the reveal, make it fainter, or draw only the
@@ -68,7 +68,7 @@ Settings → "Hold position if the phone rotates" counter-rotates the stage so
 the wallpaper and dots stay put on the glass (`layoutStage()` in `stage.js`).
 
 **Cleanup** (Settings → Cleanup): what happens after the reveal. iPhone won't
-let a web app close or minimise itself, so the options are: stay on the
+let a web app close or minimize itself, so the options are: stay on the
 background (default; with your home-screen screenshot it already looks like
 your home screen, and swiping up later swaps in the real one almost
 invisibly), open a page after a delay, or open a page when you press and hold
@@ -124,7 +124,7 @@ js/
 - **Add a setting:** add a default to `DEFAULT_SETTINGS` in `storage.js`, add a
   row to `FIELDS` in `screens/settings.js`, then read it from
   `store.load().settings` wherever you need it. Give the row `help: "..."` for
-  a line of explanation, and `when: (s) => ...` to grey it out when another
+  a line of explanation, and `when: (s) => ...` to gray it out when another
   choice makes it irrelevant.
 - **Add a mode:** add a tab button in `index.html` (`data-mode="yourmode"`),
   write a `yourmode(panel)` function in `screens/home.js` that ends by calling

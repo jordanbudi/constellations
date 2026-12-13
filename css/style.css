@@ -41,7 +41,7 @@ html, body {
 
 .screen {
   min-height: 100dvh;
-  padding: calc(var(--sat) + 12px) calc(var(--sar) + 16px) calc(var(--sab) + 24px) calc(var(--sal) + 16px);
+  padding: calc(var(--sat) + 28px) calc(var(--sar) + 16px) calc(var(--sab) + 24px) calc(var(--sal) + 16px);
   max-width: 640px;
   margin: 0 auto;
 }
@@ -181,6 +181,9 @@ textarea { min-height: 6em; margin-top: 8px; }
 .calib-bar .row button { flex: 1 1 0; padding: 0; min-width: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 
 /* ---- builder ---- */
+.quiet-link { border: none; background: none; color: var(--muted); font-size: 0.85rem; padding: 0 4px; }
+.row.between { justify-content: space-between; flex-wrap: nowrap; }
+.row.between > button { flex: 0 1 auto; }
 .back-btn { border: none; background: none; color: var(--accent); padding: 0 8px 0 0; }
 button.wide { width: 100%; margin: 8px 0; }
 label.stack { display: block; color: var(--muted); font-size: 0.85rem; margin: 4px 0 8px; }
@@ -251,7 +254,7 @@ html:has(.screen.fullscreen:not([hidden])) body {
 .pick-grid.signs button { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 1.5rem; line-height: 1; }
 .pick-grid.signs button small { font-size: 0.6rem; color: var(--muted); }
 
-/* Settings: one-line help under a field, and greyed-out fields that don't
+/* Settings: one-line help under a field, and grayed-out fields that don't
    apply because of another choice. */
 .field-help { grid-column: 1 / -1; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
 .field.disabled > span, .field.disabled output { opacity: 0.4; }

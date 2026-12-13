@@ -53,8 +53,15 @@ export function initBuilder() {
     if (!name) return;
     store.update((s) => (s.routines.find((r) => r.id === routineId).name = name));
     $("builder-title").textContent = name;
+    const clash = routines().some((r) => r.id !== routineId && r.name === name);
+    $("b-name-msg").textContent = clash ? "Another routine already has this name. It still works, but they'll be hard to tell apart." : "";
   });
   $("b-add-image").addEventListener("click", () => editImage(null));
+  $("b-share-routine").addEventListener("click", () => {
+    const r = currentRoutine();
+    if (!r.images.length) return ($("b-share-msg").textContent = "Add an image first.");
+    share([r], $("b-share-msg"), `"${r.name}"`);
+  });
   $("b-delete-routine").addEventListener("click", () => {
     const r = currentRoutine();
     if (!confirm(`Delete the routine "${r.name}" and its ${r.images.length} image(s)?`)) return;
@@ -106,6 +113,13 @@ export function initBuilder() {
 
 // Called by the router each time the Builder opens. Coming back from a
 // stage preview returns to the image you were editing.
+// Used by Home → Routines' "Edit or share" link: open the Builder on a routine.
+export function openBuilderAt(id) {
+  routineId = id;
+  view = id ? "routine" : "list";
+  location.hash = "#builder";
+}
+
 export function showBuilder() {
   if (view === "image" && currentRoutine()) {
     drawCard();
@@ -125,7 +139,10 @@ function show(v, keep = false) {
   $("builder-title").textContent = v === "list" ? "Builder" : v === "routine" ? r.name : imageId ? "Edit image" : "New image";
   $("builder-back").textContent = v === "list" ? "‹ Back" : v === "routine" ? "‹ Routines" : `‹ ${r.name}`;
   if (v === "list") renderRoutines();
-  if (v === "routine") renderRoutine();
+  if (v === "routine") {
+    $("b-share-msg").textContent = "";
+    renderRoutine();
+  }
   if (v === "image" && !keep) renderImageView();
   if (!keep) window.scrollTo(0, 0);
 }
@@ -294,52 +311,86 @@ export function parseSeed(raw) {
 
 const toDots = (p) => p.map((b) => (b ? "1" : "0")).join("");
 
-async function exportRoutines() {
-  const list = routines().map((r) => ({
-    name: r.name,
-    images: r.images.map((i) => ({ name: i.name, dots: toDots(i.pattern) })),
-  }));
-  const text = JSON.stringify({ "constellations-routines": 2, routines: list });
-  $("routines-text").value = text;
+const routineText = (list) =>
+  JSON.stringify({
+    "constellations-routines": 2,
+    routines: list.map((r) => ({ name: r.name, images: r.images.map((i) => ({ name: i.name, dots: toDots(i.pattern) })) })),
+  });
+
+// Opens the iPhone share sheet (Messages, Notes, AirDrop…) with the routine
+// text. Where there's no share sheet, copies the text instead. `msg` is the
+// element that says what happened.
+async function share(list, msg, what) {
+  const text = routineText(list);
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      msg.textContent = `Shared ${what}.`;
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return; // closed the share sheet
+    }
+  }
   try {
     await navigator.clipboard.writeText(text);
-    $("routines-export").textContent = `Copied ${list.length} routine${list.length === 1 ? "" : "s"} ✓`;
+    msg.textContent = `Copied ${what}. Paste it into a message or a note.`;
   } catch {
-    $("routines-export").textContent = "Select the text below and copy";
+    $("routines-text").value = text;
+    msg.textContent = "Couldn't copy. Go back to Routines → Share or add routines and copy the text from the box.";
   }
 }
 
-// Adds pasted routines to yours. A routine with a name you already have gets
-// any images it's missing; nothing of yours is replaced.
+function exportRoutines() {
+  const list = routines().filter((r) => r.images.length);
+  const btn = $("routines-export");
+  if (!list.length) return (btn.textContent = "Nothing to share yet");
+  const note = { set textContent(t) { btn.textContent = t.startsWith("Shared") || t.startsWith("Copied") ? t.split(".")[0] + " ✓" : t; } };
+  share(list, note, `${list.length} routine${list.length === 1 ? "" : "s"}`);
+}
+
+// Adds pasted routines to yours. Nothing of yours is ever replaced:
+//   - a routine you already have, image for image, is skipped
+//   - a routine whose name you already use (but with different images) is
+//     added under a new name, e.g. "Movies 2", and the message says so
 function importRoutines() {
+  const msg = $("routines-import-msg");
   let data;
   try {
     data = JSON.parse($("routines-text").value);
   } catch {
-    $("routines-import").textContent = "That isn't routine text";
+    msg.textContent = "That isn't routine text. Paste the whole message, from { to }.";
     return;
   }
   const ok = (i) => i && typeof i.dots === "string" && i.dots.length === 98;
   let incoming = Array.isArray(data.routines) ? data.routines : [];
   // Older text (before r23): a flat list of single patterns.
   if (incoming.some(ok)) incoming = [{ name: "Shared", images: incoming.filter(ok) }];
-  let added = 0;
+  const sameImages = (mine, theirs) =>
+    mine.length === theirs.length && mine.every((x, n) => x.name === theirs[n].name && toDots(x.pattern) === theirs[n].dots);
+  const added = [], renamed = [], skipped = [];
   store.update((s) => {
     for (const r of incoming) {
       const images = (r.images || []).filter(ok);
       if (!images.length) continue;
-      let target = s.routines.find((x) => x.name === r.name);
-      if (!target) {
-        target = { id: newId(), name: String(r.name || "Shared"), images: [] };
-        s.routines.push(target);
+      const wanted = String(r.name || "Shared");
+      if (s.routines.some((x) => x.name === wanted && sameImages(x.images, images))) {
+        skipped.push(wanted);
+        continue;
       }
-      for (const i of images) {
-        if (target.images.some((x) => x.name === i.name && toDots(x.pattern) === i.dots)) continue;
-        target.images.push({ id: newId(), name: String(i.name || "Image"), pattern: [...i.dots].map((c) => c === "1") });
-        added++;
-      }
+      const name = uniqueName(wanted, s.routines);
+      s.routines.push({
+        id: newId(),
+        name,
+        images: images.map((i) => ({ id: newId(), name: String(i.name || "Image"), pattern: [...i.dots].map((c) => c === "1") })),
+      });
+      (name === wanted ? added : renamed).push(name === wanted ? name : `"${wanted}" as "${name}"`);
     }
   });
-  $("routines-import").textContent = `Added ${added} image${added === 1 ? "" : "s"} ✓`;
+  const parts = [];
+  if (added.length) parts.push(`Added ${added.map((n) => `"${n}"`).join(", ")}.`);
+  if (renamed.length) parts.push(`Added ${renamed.join(", ")}, because you already have a routine with that name. Yours is unchanged; rename either one by opening it.`);
+  if (skipped.length) parts.push(`Skipped ${skipped.map((n) => `"${n}"`).join(", ")}: you already have ${skipped.length === 1 ? "it" : "them"}.`);
+  msg.textContent = parts.join(" ") || "No routines found in that text.";
+  if (added.length || renamed.length) $("routines-text").value = "";
   renderRoutines();
 }

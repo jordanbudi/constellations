@@ -1,7 +1,7 @@
 // The performance screen: the background (black, white, or your own
 // screenshot, painted on the page, see background.js) with a transparent
 // canvas on top.
-//   1st tap   → grey card outline appears so you can place the card
+//   1st tap   → gray card outline appears so you can place the card
 //   2nd touch → outline disappears (or stays a while / until the reveal,
 //               Settings → Card outline), then the spectator just sees the
 //               screen through every hole

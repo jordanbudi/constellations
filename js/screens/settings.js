@@ -14,7 +14,7 @@ const $ = (id) => document.getElementById(id);
 // Each field can have:
 //   help  – one line of explanation shown under it
 //   when  – (settings) => true if the field matters right now; otherwise it is
-//           greyed out (e.g. fade length only matters when "Fade in" is chosen)
+//           grayed out (e.g. fade length only matters when "Fade in" is chosen)
 //   group – a small label above a run of sections (Performance, Setup)
 //   clean – (value) => value, tidies typed text before it's saved
 const NONE = [["", "None"]];
@@ -33,9 +33,9 @@ const FIELDS = [
   { group: "Performance" },
   { section: "Picking" },
   { key: "confirmPick", label: "Confirm before performing", type: "check",
-    help: "On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom starts the reveal. It stays greyed out until the pick is complete. Off: the last tap of a pick starts the reveal straight away." },
+    help: "On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom starts the reveal. It stays grayed out until the pick is complete. Off: the last tap of a pick starts the reveal straight away." },
 
-  { section: "Default forces", note: "A default force starts pre-selected when you open that mode, labelled \"Default force\", with the Ready button already live: one tap to perform. Tap anything else to pick something different. None = no default." },
+  { section: "Default forces", note: "A default force starts pre-selected when you open that mode, labeled \"Default force\", with the Ready button already live: one tap to perform. Tap anything else to pick something different. None = no default." },
   { key: "forceCard", label: "Card", type: "select", options: CARD_OPTIONS },
   { key: "forceNumber", label: "Number", type: "select", options: NUMBER_OPTIONS },
   { key: "forceEsp", label: "ESP symbol", type: "select", options: ESP_OPTIONS },
@@ -59,7 +59,7 @@ const FIELDS = [
   { section: "Card outline", note: "The guide that shows where to put the card." },
   { key: "showGuideOnFirstTap", label: "First tap shows the card outline", type: "check",
     help: "Off: the screen stays blank and your first touch starts the countdown." },
-  { key: "guideStyle", label: "Style", type: "select", options: [["fill", "Grey card"], ["edge", "Edge only"]],
+  { key: "guideStyle", label: "Style", type: "select", options: [["fill", "Gray card"], ["edge", "Edge only"]],
     when: (s) => s.showGuideOnFirstTap,
     help: "Edge only: a thin line on the card's edge. The card covers it when lined up; if the card slips you'll see it peek out." },
   { key: "guideOpacity", label: "Strength", type: "range", min: 0.05, max: 1, step: 0.05, unit: "",
@@ -69,7 +69,7 @@ const FIELDS = [
       ["for", "Stay for a while"],
       ["until", "Stay until the reveal"],
     ], when: (s) => s.showGuideOnFirstTap,
-    help: "Keeping it helps you hold the card in place; with Grey card, the grey shows through the holes." },
+    help: "Keeping it helps you hold the card in place; with Gray card, the gray shows through the holes." },
   { key: "guideStaySec", label: "Stay for", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s",
     when: (s) => s.showGuideOnFirstTap && s.guideKeep === "for", help: "Only used with \"Stay for a while\"." },
 
@@ -93,7 +93,7 @@ const FIELDS = [
   { section: "Look" },
   { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×",
     help: "Bigger dots forgive small alignment errors but can light the edges of nearby decoy holes." },
-  { key: "dotColor", label: "Dot colour", type: "color" },
+  { key: "dotColor", label: "Dot color", type: "color" },
   { key: "glow", label: "Soft glow", type: "check", help: "A slight halo around each dot so the holes look like they shine." },
   { key: "patchInset", label: "Trim black reveal card in from edge", type: "range", min: 0, max: 20, step: 1, unit: "px",
     help: "Raise this if black shows around the real card during the reveal. The dots don't move." },

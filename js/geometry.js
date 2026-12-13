@@ -4,8 +4,8 @@
 // card's width, v runs 0 → 1 top to bottom down its height, with the card
 // held upright, front facing you (the side you show the spectator).
 //
-// The card has two 7×7 grids of holes. The top grid sits right of centre, the
-// bottom grid left of centre. The rest of the holes on the card are decoys and
+// The card has two 7×7 grids of holes. The top grid sits right of center, the
+// bottom grid left of center. The rest of the holes on the card are decoys and
 // never light up, so they are not listed here.
 //
 // These defaults were measured from a backlit photo of the card, corrected
@@ -24,10 +24,10 @@ export const TOTAL_HOLES = HOLES_PER_GRID * 2; // 98
 export const DEFAULT_GEOMETRY = {
   // Height ÷ width of the card (a wallet-size card is about 1.586).
   aspect: 1.586,
-  // Distance between neighbouring holes, in card units.
+  // Distance between neighboring holes, in card units.
   pitchU: 0.0860, // across
   pitchV: 0.0542, // down
-  // Centre of the top-left hole of each grid, in card units.
+  // Center of the top-left hole of each grid, in card units.
   top: { u: 0.3233, v: 0.0902 },
   bottom: { u: 0.1599, v: 0.5343 },
 };
@@ -48,7 +48,7 @@ export function holePositions(geo = DEFAULT_GEOMETRY) {
 
 // Converts a card position to a screen pixel position, given the saved
 // calibration (where the card sits on the screen).
-//   calib = { cx, cy, width, angle }   centre in CSS px, width in px, angle in radians
+//   calib = { cx, cy, width, angle }   center in CSS px, width in px, angle in radians
 export function cardToScreen(u, v, calib, geo, mirror = false) {
   const w = calib.width;
   const h = calib.width * geo.aspect;

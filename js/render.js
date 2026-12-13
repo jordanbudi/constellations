@@ -80,7 +80,7 @@ export function drawDots(ctx, pattern, state, opacity = 1) {
 }
 
 // Draws the card-shaped placement guide.
-//   style: "guide"  – soft grey card, used on stage for the first tap
+//   style: "guide"  – soft gray card, used on stage for the first tap
 //          "calibrate" – brighter outline with a crosshair, used while calibrating
 export function drawCardOutline(ctx, state, style = "guide") {
   const { calibration: calib, geometry: geo } = state;
@@ -117,7 +117,7 @@ export function drawCardOutline(ctx, state, style = "guide") {
     ctx.closePath();
     ctx.fill();
   } else {
-    // Stage guide. Settings: guideStyle "fill" (grey card) or "edge" (just a
+    // Stage guide. Settings: guideStyle "fill" (gray card) or "edge" (just a
     // thin line on the card's edge, which the card hides once it's lined up
     // and which peeks out if it slips), and guideOpacity.
     const st = state.settings;

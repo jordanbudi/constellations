@@ -119,7 +119,7 @@ export const makePattern = {
 };
 
 // ---- Star signs -------------------------------------------------------------
-// Top grid: the zodiac glyph (the symbol people recognise from horoscopes).
+// Top grid: the zodiac glyph (the symbol people recognize from horoscopes).
 // Bottom grid: a simplified version of that sign's real constellation, so you
 // can say "and down here are your actual stars".
 // `stars` is a list of [row, col] dots on the 7×7 bottom grid.
