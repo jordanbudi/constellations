@@ -20,7 +20,7 @@ const $ = (id) => document.getElementById(id);
 //   clean – (value) => value, tidies typed text before it's saved
 const NONE = [["", "None"]];
 // Which default-force setting belongs to each set (for Quick start).
-const SET_NAME = { cards: "Cards", numbers: "Numbers", esp: "ESP", initials: "Initials", signs: "Star Signs" };
+const SET_NAME = { cards: "Cards", numbers: "Numbers", esp: "ESP", initials: "Initials", signs: "Star Signs", routines: "Routines" };
 const FORCE_KEY = { cards: "forceCard", numbers: "forceNumber", esp: "forceEsp", initials: "forceInitials", signs: "forceSign" };
 const CARD_OPTIONS = NONE.concat(
   SUIT_ORDER.flatMap((s) => VALUE_ORDER.map((v) => [v + s, v + SUITS[s].symbol]))
@@ -60,7 +60,7 @@ const FIELDS = [
     when: (s) => !!s.startMode && !!s[FORCE_KEY[s.startMode]],
     whyOff: (s) => s.startMode === "routines" ? "Off for now: Routines don't have a default force, so the app opens on the menu."
       : `Off for now: ${SET_NAME[s.startMode]} has no default force, so the app opens on the menu with ${SET_NAME[s.startMode]} showing. Set one under Default forces above to use this.`,
-    help: "Only works when the set chosen above has a default force (Routines don't have one).\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. To go in another direction, tap the bottom-left corner of the stage to get back to the menu and pick something else.\nWhen Off: the app opens on the menu for the set chosen in \"Open the app on\" above, ready for you to pick.\nThis only happens when the app starts fresh. If you switched away and left it running in the background, coming back shows whatever screen you left it on, and phones sometimes close background apps on their own. To be sure it goes straight to the stage, close the app fully first (swipe it away in the app switcher), then open it when you're ready to perform." },
+    help: (s) => "Only works when the set chosen above has a default force (Routines don't have one).\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. To go in another direction, tap the bottom-left corner of the stage to get back to the menu and pick something else.\n\nThis only happens when the app starts fresh. If you switched away and left it running in the background, coming back shows whatever screen you left it on, and phones sometimes close background apps on their own. To be sure it goes straight to the stage, close the app fully first (swipe it away in the app switcher), then open it when you're ready to perform.\n\nWhen Off: the app opens on the menu for the set chosen in \"Open the app on\" above, which is set to " + (SET_NAME[s.startMode] || "Routines") + "." },
 
   { section: "Cards" },
   { key: "suitStyle", label: "Suit symbols", type: "select", options: [
@@ -244,8 +244,10 @@ function renderSettings() {
 
   // Rows with a `when` rule, re-checked after every change.
   const dependent = [];
+  const liveHelp = [];
   const refresh = () => {
     const cur = store.load().settings;
+    for (const { h, f } of liveHelp) h.textContent = f.help(cur);
     for (const { row, controls, f, why } of dependent) {
       const on = f.when(cur);
       row.classList.toggle("disabled", !on);
@@ -323,7 +325,8 @@ function renderSettings() {
     if (f.help) {
       const h = document.createElement("small");
       h.className = "field-help";
-      h.textContent = f.help;
+      h.textContent = typeof f.help === "function" ? f.help(s) : f.help;
+      if (typeof f.help === "function") liveHelp.push({ h, f });
       row.append(h);
     }
     let why = null;
