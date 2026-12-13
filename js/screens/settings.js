@@ -20,6 +20,7 @@ const $ = (id) => document.getElementById(id);
 //   clean – (value) => value, tidies typed text before it's saved
 const NONE = [["", "None"]];
 // Which default-force setting belongs to each set (for Quick start).
+const SET_NAME = { cards: "Cards", numbers: "Numbers", esp: "ESP", initials: "Initials", signs: "Star Signs" };
 const FORCE_KEY = { cards: "forceCard", numbers: "forceNumber", esp: "forceEsp", initials: "forceInitials", signs: "forceSign" };
 const CARD_OPTIONS = NONE.concat(
   SUIT_ORDER.flatMap((s) => VALUE_ORDER.map((v) => [v + s, v + SUITS[s].symbol]))
@@ -58,6 +59,9 @@ const FIELDS = [
     ], help: "Which set is showing when you open the app." },
   { key: "autoStage", label: "Go straight to the stage", type: "check",
     when: (s) => !!s.startMode && !!s[FORCE_KEY[s.startMode]],
+    whyOff: (s) => !s.startMode ? "Off for now: choose a set above first."
+      : s.startMode === "routines" ? "Off for now: Routines don't have a default force, so the app opens on the menu."
+      : `Off for now: ${SET_NAME[s.startMode]} has no default force, so the app opens on the menu with ${SET_NAME[s.startMode]} showing. Set one under Default forces above to use this.`,
     help: "Only works when the set chosen above has a default force (Routines don't have one).\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. To go in another direction, tap the bottom-left corner of the stage to get back to the menu and pick something else.\nWhen Off: the app opens on the menu with that set showing." },
 
   { section: "Cards" },
@@ -244,10 +248,11 @@ function renderSettings() {
   const dependent = [];
   const refresh = () => {
     const cur = store.load().settings;
-    for (const { row, controls, f } of dependent) {
+    for (const { row, controls, f, why } of dependent) {
       const on = f.when(cur);
       row.classList.toggle("disabled", !on);
       controls.forEach((c) => (c.disabled = !on));
+      if (why) { why.hidden = on; why.textContent = on ? "" : f.whyOff(cur); }
     }
   };
   const save = (key, value) => {
@@ -323,7 +328,13 @@ function renderSettings() {
       h.textContent = f.help;
       row.append(h);
     }
-    if (f.when) dependent.push({ row, f, controls: [...row.querySelectorAll("input, select")] });
+    let why = null;
+    if (f.whyOff) {
+      why = document.createElement("small");
+      why.className = "field-why";
+      row.append(why);
+    }
+    if (f.when) dependent.push({ row, f, why, controls: [...row.querySelectorAll("input, select")] });
     box.append(row);
   }
   refresh();
