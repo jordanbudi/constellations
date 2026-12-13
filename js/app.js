@@ -14,6 +14,7 @@ import { initBuilder, showBuilder } from "./screens/builder.js";
 import { initSettings, showSettings } from "./screens/settings.js";
 import { allOnPattern } from "./glyphs.js";
 import { takePending } from "./nav.js";
+import { initTheme } from "./theme.js";
 
 const screens = ["home", "stage", "calibrate", "builder", "settings"];
 
@@ -83,6 +84,7 @@ store.load();
 initHome();
 initBuilder();
 initSettings();
+initTheme(() => location.hash === "#settings" && showSettings());
 window.addEventListener("hashchange", route);
 route();
 

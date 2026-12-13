@@ -58,6 +58,8 @@ on an iPhone 17 Pro.
 
 ## Under the hood
 
+- **Light or dark menus.** Follows your phone's light or dark setting, with a one-tap switch at the top right. The reveal is never affected, and it's protected from the phone's Invert Colors setting.
+
 - **Free and open source.** No account, no ads, no tracking.
 - **Nothing leaves the phone.** Calibration, routines and the background image are stored only on the device.
 - **Installs like an app.** Add it to the home screen from your phone's browser (Safari on iPhone, Chrome on Android) and it opens full screen, and it still opens with no signal.

@@ -43,6 +43,7 @@ export const DEFAULT_SETTINGS = {
   forceEsp: "", // ESP key, e.g. "star"
   forceInitials: "", // one or two letters, e.g. "JB"
   forceSign: "", // sign key, e.g. "leo"
+  theme: "auto", // menus: "auto" (match the phone) | "light" | "dark"
   signShow: "both", // star signs: "both" | "symbol" | "constellation"
   signGrid: "top", // when showing one: "top" | "bottom" | "both"
 };

@@ -5,6 +5,7 @@
 // to FIELDS below. The form builds itself from FIELDS.
 
 import * as store from "../storage.js";
+import { applyTheme } from "../theme.js";
 import { saveBackground, loadBackground, clearBackground } from "../background.js";
 import { APP_VERSION } from "../version.js";
 import { VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, SIGNS, SIGN_ORDER } from "../glyphs.js";
@@ -103,6 +104,11 @@ const FIELDS = [
     when: (s) => s.cleanup !== "stay", help: "Any web address, e.g. a blank Google search." },
 
   { section: "Look" },
+  { key: "theme", label: "Theme", type: "select", options: [
+      ["auto", "Match my phone"],
+      ["light", "Light"],
+      ["dark", "Dark"],
+    ], help: "For the menus only. The stage and Calibrate always stay dark. The ☀︎/☾ button at the top right of each screen switches too." },
   { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×",
     help: "Bigger dots forgive small alignment errors but can light the edges of nearby decoy holes." },
   { key: "dotColor", label: "Dot color", type: "color" },
@@ -219,6 +225,7 @@ function renderSettings() {
   };
   const save = (key, value) => {
     store.update((st) => (st.settings[key] = value));
+    if (key === "theme") applyTheme();
     refresh();
   };
 
