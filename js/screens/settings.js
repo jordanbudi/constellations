@@ -16,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 //   help  – one line of explanation shown under it
 //   when  – (settings) => true if the field matters right now; otherwise it is
 //           grayed out (e.g. fade length only matters when "Fade in" is chosen)
-//   group – a small label above a run of sections (Performance, Setup)
+//   group – a small label above a run of sections (Pre-performance, Performance, Display)
 //   clean – (value) => value, tidies typed text before it's saved
 const NONE = [["", "None"]];
 // Which default-force setting belongs to each set (for Quick start).
@@ -32,7 +32,7 @@ function setHelp(el, text) {
   }
 }
 
-const SET_NAME = { cards: "Cards", numbers: "Numbers", esp: "ESP", initials: "Initials", signs: "Star Signs", routines: "Routines" };
+const SET_NAME = { cards: "Cards", numbers: "Numbers", esp: "ESP", initials: "Initials", signs: "Star Signs", routines: "Custom Routines" };
 const FORCE_KEY = { cards: "forceCard", numbers: "forceNumber", esp: "forceEsp", initials: "forceInitials", signs: "forceSign" };
 const CARD_OPTIONS = NONE.concat(
   SUIT_ORDER.flatMap((s) => VALUE_ORDER.map((v) => [v + s, v + SUITS[s].symbol]))
@@ -46,10 +46,10 @@ const ESP_OPTIONS = NONE.concat(ESP_ORDER.map((k) => [k, `${ESP[k].symbol} ${ESP
 const SIGN_OPTIONS = NONE.concat(SIGN_ORDER.map((k) => [k, `${SIGNS[k].symbol} ${SIGNS[k].name}`]));
 
 const FIELDS = [
-  { group: "Performance" },
+  { group: "Pre-performance" },
   { section: "Picking" },
   { key: "confirmPick", label: "Confirm before performing", type: "check",
-    help: "When On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom starts the reveal. It stays grayed out until the pick is complete.\nWhen Off: the last tap of a pick starts the reveal straight away." },
+    help: "When On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom opens the performance stage. It stays grayed out until the pick is complete.\nWhen Off: the last tap of a pick opens the performance stage straight away." },
 
   { section: "Default forces", note: "A default force starts pre-selected when you open that mode, labeled \"Default force\", with the Ready button already live: one tap to perform. Tap anything else to pick something different. None = no default." },
   { key: "forceCard", label: "Card", type: "select", options: CARD_OPTIONS },
@@ -66,11 +66,11 @@ const FIELDS = [
       ["esp", "ESP"],
       ["initials", "Initials"],
       ["signs", "Star Signs"],
-      ["routines", "Routines"],
-    ], help: "Which set is showing when you open the app." },
+      ["routines", "Custom Routines"],
+    ], help: "Which routine is showing when you open the app." },
   { key: "autoStage", label: "Go straight to the stage", type: "check",
     when: (s) => !!s.startMode && !!s[FORCE_KEY[s.startMode]],
-    help: (s) => "Only works when the set chosen above has a default force." + (s.startMode !== "routines" && !s[FORCE_KEY[s.startMode]] ? ` You haven't selected a default force for ${SET_NAME[s.startMode]} yet, so the app will open to the menu with ${SET_NAME[s.startMode]} showing and not directly to the stage.` : "") + "\n\nNote: Custom Routines don't have default forces, so going straight to the stage isn't available for them.\n\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. If you launch the app and decide you want to go in a different direction from the force, tap the bottom-left corner of the stage to get back to the menu and pick something else.\n\nSkipping straight to the performance stage only happens when the app starts fresh. If you switched away and left it running in the background, coming back shows whatever screen you left it on, and phones sometimes close background apps on their own. To be sure it goes straight to the stage, close the app fully first (swipe it away in the app switcher), then open it when you're ready to perform.\n\nWhen Off: the app opens on the menu for the set chosen in \"Open the app on\" above, which is set to " + (SET_NAME[s.startMode] || "Routines") + "." },
+    help: (s) => "Only works when the routine chosen above has a default force." + (s.startMode !== "routines" && !s[FORCE_KEY[s.startMode]] ? ` You haven't selected a default force for ${SET_NAME[s.startMode]} yet, so the app will open to the menu with ${SET_NAME[s.startMode]} showing and not directly to the stage.` : "") + "\n\nNote: Custom Routines don't have default forces, so going straight to the stage isn't available for them.\n\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. If you launch the app and decide you want to go in a different direction from the force, tap the bottom-left corner of the stage to get back to the menu and pick something else.\n\nSkipping straight to the performance stage only happens when the app starts fresh. If you switched away and left it running in the background, coming back shows whatever screen you left it on, and phones sometimes close background apps on their own. To be sure it goes straight to the stage, close the app fully first (swipe it away in the app switcher), then open it when you're ready to perform.\n\nWhen Off: the app opens on the menu for the routine chosen in \"Open the app on\" above, which is set to " + (SET_NAME[s.startMode] || "Custom Routines") + "." },
 
   { section: "Cards" },
   { key: "suitStyle", label: "Suit symbols", type: "select", options: [
@@ -90,6 +90,7 @@ const FIELDS = [
       ["both", "Both grids (shown twice)"],
     ], when: (s) => s.signShow !== "both", help: "Only used when showing one of them." },
 
+  { group: "Performance" },
   { section: "Timing" },
   { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s",
     help: "Counted from the moment the card touches the screen." },
@@ -120,12 +121,6 @@ const FIELDS = [
   { key: "guideStaySec", label: "Stay for", type: "range", min: 0.5, max: 15, step: 0.5, unit: "s",
     when: (s) => s.showGuideOnFirstTap && s.guideKeep === "for", help: "Only used with \"Stay for a while\"." },
 
-  { group: "Setup" },
-  { section: "Background", custom: "background" },
-
-  { key: "holdPortrait", label: "Hold position if the phone rotates", type: "check",
-    help: "The right fix is to lock rotation in your phone's own settings before you perform (iPhone: Portrait Orientation Lock in Control Center. Android: turn off Auto-rotate in Quick Settings). This setting is only a fail-safe for when you forget, and it isn't perfect.\nWhen On: if the phone tips sideways, the background and dots are turned back so they stay put on the glass.\nWhen Off: the screen rotates with the phone and the dots no longer line up." },
-
   { section: "Cleanup", note: "What happens after the reveal. No phone lets a web app close itself. With your home-screen screenshot as the background, \"Stay\" already looks like your home screen; when nobody's looking, go to your real home screen (swipe up or press Home) and it replaces an identical picture." },
   { key: "cleanup", label: "After the reveal", type: "select", options: [
       ["stay", "Stay on background"],
@@ -136,6 +131,12 @@ const FIELDS = [
     when: (s) => s.cleanup === "auto", help: "Counted from when the stars go away." },
   { key: "redirectUrl", label: "Page to open", type: "url",
     when: (s) => s.cleanup !== "stay", help: "Any web address, e.g. a blank Google search." },
+
+  { group: "Display" },
+  { section: "Background", custom: "background" },
+
+  { key: "holdPortrait", label: "Hold position if the phone rotates", type: "check",
+    help: "The right fix is to lock rotation in your phone's own settings before you perform (iPhone: Portrait Orientation Lock in Control Center. Android: turn off Auto-rotate in Quick Settings). This setting is only a fail-safe for when you forget, and it isn't perfect.\nWhen On: if the phone tips sideways, the background and dots are turned back so they stay put on the glass.\nWhen Off: the screen rotates with the phone and the dots no longer line up." },
 
   { section: "Look" },
   { key: "theme", label: "Theme", type: "select", options: [
