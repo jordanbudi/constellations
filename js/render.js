@@ -131,18 +131,37 @@ export function drawCardOutline(ctx, state, style = "guide") {
     ctx.stroke();
     ctx.setLineDash([]);
   } else {
-    // Stage guide. Settings: guideStyle "fill" (gray card) or "edge" (just a
+    // Stage guide. Settings: guideStyle "fill" (gray card), "edge" (just a
     // thin line on the card's edge, which the card hides once it's lined up
-    // and which peeks out if it slips), and guideOpacity.
+    // and which peeks out if it slips) or "corners" (only the four corners of
+    // that line, the least to notice), and guideOpacity.
     const st = state.settings;
     ctx.globalAlpha = st.guideOpacity ?? 1;
-    if (st.guideStyle !== "edge") {
-      ctx.fillStyle = "#3a3a3a";
-      ctx.fill();
+    if (st.guideStyle === "corners") {
+      // Each corner: a short run along one edge, the rounded corner, and a
+      // short run along the other edge.
+      const arm = w * 0.12;
+      ctx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const x = (sx * w) / 2;
+        const y = (sy * h) / 2;
+        ctx.moveTo(x, y - sy * arm);
+        ctx.arcTo(x, y, x - sx * arm, y, radius);
+        ctx.lineTo(x - sx * arm, y);
+      }
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#9a9a9a";
+      ctx.stroke();
+    } else {
+      if (st.guideStyle !== "edge") {
+        ctx.fillStyle = "#3a3a3a";
+        ctx.fill();
+      }
+      ctx.lineWidth = st.guideStyle === "edge" ? 3 : 2;
+      ctx.strokeStyle = st.guideStyle === "edge" ? "#9a9a9a" : "#5a5a5a";
+      ctx.stroke();
     }
-    ctx.lineWidth = st.guideStyle === "edge" ? 3 : 2;
-    ctx.strokeStyle = st.guideStyle === "edge" ? "#9a9a9a" : "#5a5a5a";
-    ctx.stroke();
   }
   ctx.restore();
 }

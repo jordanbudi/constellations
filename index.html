@@ -94,7 +94,7 @@
 
       <details class="section">
         <summary>Share or add routines</summary>
-        <p class="hint"><b>To send one routine</b>, open it and tap Share this routine. <b>Share all</b> sends every routine at once. Routines travel as text, by Messages or in a note.</p>
+        <p class="hint"><b>To send one routine</b>, open it and tap Share this routine. <b>Share all</b> sends every routine at once. Routines travel as text, in a message or a note.</p>
         <button id="routines-export" class="wide">Share all routines</button>
         <p class="hint"><b>Got routine text from someone?</b> Paste it in the box and tap Add. Their routines are added to yours and nothing of yours is replaced. If a name is already taken, theirs is added with a number after it.</p>
         <textarea id="routines-text" rows="3" placeholder="Paste routine text here"></textarea>
@@ -164,13 +164,13 @@
         <li>Pick a mode and tap what to reveal. The screen goes to your background.</li>
         <li>Tap once to see where the card goes, then lay the card down. The stars light up after the delay.</li>
         <li>To leave the stage, tap the bottom-left corner (it's an invisible button). Before your first tap, or after the reveal, holding anywhere for 1.5 seconds also works.</li>
-        <li>Once it's all set up the way you like, <b>back up</b> (see Backup below), and again after any change you'd hate to redo.</li>
+        <li>Once it's all set up the way you like, create your <b>backup text</b> (see Backup below) and paste it into a note. Do it again after any change you'd hate to redo.</li>
       </ol>
     </details>
 
     <div id="settings-backup-nudge" class="notice" hidden>
-      <b>Not backed up yet</b>
-      <p>Once your calibration and settings are the way you like them, save a backup. Your setup lives only on this phone and can be lost.</p>
+      <b>No backup text yet</b>
+      <p>Once your calibration and settings are the way you like them, create your backup text and paste it into a note. Your setup lives only on this phone and can be lost.</p>
       <div class="row"><button id="settings-backup-go" type="button">Go to Backup</button></div>
     </div>
 
@@ -187,15 +187,17 @@
     <details class="section" id="backup-section">
       <summary>Backup</summary>
       <div class="callout">
-        <b>Your setup lives only on this phone, inside this app.</b> It can be erased if you delete the home-screen icon, clear Safari's history and website data, or the phone runs very low on storage. The Safari-tab version can also be erased if you don't open it for 7 days. Tap <b>Create Backup Text</b>, then paste the text into a note. To restore, paste it into the box below and tap <b>Restore from Backup Text</b>.
+        <b>Your setup lives only on this phone, inside this app.</b> It can be erased if you remove the app from your home screen, clear your browser's history or site data, or the phone runs very low on storage. On iPhone, if you use it in a Safari tab instead of from the home screen, it can also be erased after 7 days without opening it. Tap <b>Create Backup Text</b>, then paste the text into a note. To restore, paste it into the box below and tap <b>Restore from Backup Text</b>.
       </div>
-      <p class="hint">The backup holds calibration, settings, forces and routines. Your background image isn't included, so keep the original screenshot in Photos. Safari and the home-screen app keep separate copies, and this is also how you move a setup between them. To give routines to someone else, use Builder → Share routines, which doesn't replace their calibration.</p>
+      <p class="hint">The backup holds calibration, settings, forces and routines. Your background image isn't included, so keep the original screenshot in your photos. Backup text is also how you move your setup to a new phone. On iPhone, the home-screen app and a Safari tab keep separate copies, and backup text moves a setup between those too. To give routines to someone else, use Builder → Share routines, which doesn't replace their calibration.</p>
       <button id="backup-export" class="primary wide">Create Backup Text</button>
       <div class="callout good" id="backup-next" hidden>
-        <b>Copied! Now paste it into a note.</b> Open Notes, start a note called "Constellations backup" and paste. Until you paste it somewhere, the backup only exists on your clipboard.
+        <b>Copied! Now paste it into a note.</b> Open your notes app, start a note called "Constellations backup" and paste. Until you paste it somewhere, the backup only exists on your clipboard.
       </div>
       <textarea id="backup-text" rows="4" placeholder="Backup text appears here. To restore, paste your saved text here."></textarea>
       <button id="backup-import" class="wide">Restore from Backup Text</button>
+      <button id="backup-clear" class="wide" type="button" disabled>Clear Box</button>
+      <p class="hint">Clear Box only empties the text box above, for example before pasting in different backup text. It doesn't clear your settings or routines.</p>
       <p class="hint" id="backup-msg"></p>
     </details>
     <p class="version" id="app-version"></p>

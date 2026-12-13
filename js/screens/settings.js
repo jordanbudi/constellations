@@ -33,7 +33,7 @@ const FIELDS = [
   { group: "Performance" },
   { section: "Picking" },
   { key: "confirmPick", label: "Confirm before performing", type: "check",
-    help: "On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom starts the reveal. It stays grayed out until the pick is complete. Off: the last tap of a pick starts the reveal straight away." },
+    help: "When On: tapping only selects, and a \"Ready to perform with Q♥\" button at the bottom starts the reveal. It stays grayed out until the pick is complete.\nWhen Off: the last tap of a pick starts the reveal straight away." },
 
   { section: "Default forces", note: "A default force starts pre-selected when you open that mode, labeled \"Default force\", with the Ready button already live: one tap to perform. Tap anything else to pick something different. None = no default." },
   { key: "forceCard", label: "Card", type: "select", options: CARD_OPTIONS },
@@ -58,10 +58,10 @@ const FIELDS = [
 
   { section: "Card outline", note: "The guide that shows where to put the card." },
   { key: "showGuideOnFirstTap", label: "First tap shows the card outline", type: "check",
-    help: "Off: the screen stays blank and your first touch starts the countdown." },
-  { key: "guideStyle", label: "Style", type: "select", options: [["fill", "Gray card"], ["edge", "Edge only"]],
+    help: "When On: your first tap shows where the card goes, and the countdown starts when the card touches the screen.\nWhen Off: the screen stays blank and your first touch starts the countdown." },
+  { key: "guideStyle", label: "Style", type: "select", options: [["fill", "Gray card"], ["edge", "Edge only"], ["corners", "Corners only"]],
     when: (s) => s.showGuideOnFirstTap,
-    help: "Edge only: a thin line on the card's edge. The card covers it when lined up; if the card slips you'll see it peek out." },
+    help: "Gray card: the whole card shape, easiest to see.\nEdge only: a thin line on the card's edge. The card covers it when lined up; if the card slips you'll see it peek out.\nCorners only: four small corner marks. Enough to line the card up, with the least for a spectator to notice." },
   { key: "guideOpacity", label: "Strength", type: "range", min: 0.05, max: 1, step: 0.05, unit: "",
     when: (s) => s.showGuideOnFirstTap, help: "Lower is fainter: easier for you to see up close than for the spectator." },
   { key: "guideKeep", label: "After the card goes down", type: "select", options: [
@@ -77,9 +77,9 @@ const FIELDS = [
   { section: "Background", custom: "background" },
 
   { key: "holdPortrait", label: "Hold position if the phone rotates", type: "check",
-    help: "A web app can't lock rotation. With this on, the wallpaper and dots stay where they are on the glass if the phone tips sideways. Best of all, also turn on Portrait Orientation Lock in Control Center before you perform." },
+    help: "The right fix is to lock rotation in your phone's own settings before you perform (iPhone: Portrait Orientation Lock in Control Center. Android: turn off Auto-rotate in Quick Settings). This setting is only a fail-safe for when you forget, and it isn't perfect.\nWhen On: if the phone tips sideways, the background and dots are turned back so they stay put on the glass.\nWhen Off: the screen rotates with the phone and the dots no longer line up." },
 
-  { section: "Cleanup", note: "What happens after the reveal. iPhone doesn't let a web app close itself. With your home-screen screenshot as the background, \"Stay\" already looks like your home screen; when nobody's looking, swipe up and the real home screen replaces an identical picture." },
+  { section: "Cleanup", note: "What happens after the reveal. No phone lets a web app close itself. With your home-screen screenshot as the background, \"Stay\" already looks like your home screen; when nobody's looking, go to your real home screen (swipe up or press Home) and it replaces an identical picture." },
   { key: "cleanup", label: "After the reveal", type: "select", options: [
       ["stay", "Stay on background"],
       ["auto", "Open a page after a delay"],
@@ -121,6 +121,16 @@ export function initSettings() {
       $("backup-msg").textContent = "Couldn't copy automatically. Select all the text in the box, copy it, and paste it into a note.";
     }
   });
+  // Clear Box only empties the text box; nothing saved is touched. It's
+  // grayed out while the box is already empty.
+  const syncClear = () => ($("backup-clear").disabled = !$("backup-text").value);
+  $("backup-text").addEventListener("input", syncClear);
+  $("backup-export").addEventListener("click", syncClear);
+  $("backup-clear").addEventListener("click", () => {
+    $("backup-text").value = "";
+    $("backup-msg").textContent = "Box cleared. Your settings and routines are untouched.";
+    syncClear();
+  });
   $("settings-backup-go").addEventListener("click", () => {
     $("backup-section").open = true;
     $("backup-section").scrollIntoView({ behavior: "smooth" });
@@ -160,6 +170,7 @@ export function showSettings() {
   renderGeometry();
   $("backup-export").textContent = "Create Backup Text";
   $("backup-next").hidden = true;
+  $("backup-clear").disabled = !$("backup-text").value;
   // Shown once the phone is calibrated, until the first backup is made.
   const data = store.load();
   $("settings-backup-nudge").hidden = !data.calibration || !!data.backupAt;
@@ -377,7 +388,7 @@ function backgroundPicker(s) {
   const hint = document.createElement("p");
   hint.className = "hint";
   hint.textContent =
-    "Tip: a screenshot of your home screen or Notes makes it look like you just pulled out your phone. Before performing, turn on Portrait Orientation Lock (swipe down from the top-right corner, tap the lock icon) so the fake screen can't rotate.";
+    "Tip: a screenshot of your home screen or your notes app makes it look like you just pulled out your phone.";
   frag.append(hint);
   return frag;
 }

@@ -9,10 +9,10 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 
 ## Using it
 
-1. **Open it on your phone**, then add it to your home screen (Share → Add to
-   Home Screen). The home-screen version runs full screen with no Safari
-   toolbars, which keeps calibration steady.
-2. **Calibrate.** Lay the card on the screen, front facing up, and drag, pinch
+1. **Open it on your phone**, then add it to your home screen (iPhone Safari: Share → Add to
+   Home Screen. Android Chrome: ⋮ menu → Add to Home screen). The home-screen
+   version runs full screen with no browser toolbars, which keeps calibration steady.
+2. **Calibrate.** Lay the card on the screen, bigger hole at the top left, and drag, pinch
    and twist the outline until every lit dot shines through a hole. The arrow
    buttons nudge by 1 px, 0.5% size and 0.25° (hold to repeat). If only one
    grid of dots is off, tap **Top grid** or **Bottom grid** and the same
@@ -52,8 +52,9 @@ rather than the Jack of Spades), then change dots and save it.
 
 **Sharing routines:** Builder → Share routines copies just your routines as
 text. Whoever pastes it gets them added to their own list; their calibration
-and settings aren't touched. (Settings → Backup copies everything, for moving
-between Safari and the home-screen app on one phone.)
+and settings aren't touched. (Settings → Backup copies everything, for moving a
+whole setup to another phone, or between Safari and the home-screen app on
+an iPhone.)
 
 **Background:** Settings → Background picks what the phone shows around the
 card: black, white, or your own image, such as a screenshot of your home screen
@@ -62,20 +63,23 @@ black card-shaped patch sits under the card so the decoy holes stay dark. It's
 trimmed a few px in from the card edge (Settings → Look) so it never peeks out
 around the real card.
 
-**Rotation:** iPhone web apps can't lock rotation. Turn on Portrait
-Orientation Lock in Control Center before performing. As a safety net,
+**Rotation:** lock rotation in the phone's own settings before performing
+(iPhone: Portrait Orientation Lock in Control Center; Android: turn off
+Auto-rotate). Web apps can't lock rotation on iPhone. As an imperfect fail-safe,
 Settings → "Hold position if the phone rotates" counter-rotates the stage so
 the wallpaper and dots stay put on the glass (`layoutStage()` in `stage.js`).
 
-**Cleanup** (Settings → Cleanup): what happens after the reveal. iPhone won't
-let a web app close or minimize itself, so the options are: stay on the
+**Cleanup** (Settings → Cleanup): what happens after the reveal. No phone
+lets a web app close or minimize itself, so the options are: stay on the
 background (default; with your home-screen screenshot it already looks like
 your home screen, and swiping up later swaps in the real one almost
 invisibly), open a page after a delay, or open a page when you press and hold
 the bottom-left corner.
 
-**Backup:** Safari and the home-screen app keep separate storage on iPhone. Use
-Settings → Backup → Copy in one, and Paste in the other. (The background image
+**Backup:** everything is stored only on the phone, so Settings → Backup →
+Create Backup Text copies it all as text to paste into a note. On iPhone,
+Safari and the home-screen app keep separate storage: create the text in one
+and restore it in the other. (The background image
 isn't in the backup, so upload it again in each.)
 
 ## How the code is laid out

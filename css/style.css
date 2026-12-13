@@ -258,7 +258,7 @@ html:has(.screen.fullscreen:not([hidden])) body {
 
 /* Settings: one-line help under a field, and grayed-out fields that don't
    apply because of another choice. */
-.field-help { grid-column: 1 / -1; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
+.field-help { white-space: pre-line; grid-column: 1 / -1; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
 .field.disabled > span, .field.disabled output { opacity: 0.4; }
 .field.disabled input, .field.disabled select { opacity: 0.35; }
 .field.disabled .field-help { opacity: 0.7; }

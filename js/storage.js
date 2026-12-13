@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS = {
   cleanupDelaySec: 3,
   redirectUrl: "https://www.google.com/",
   showGuideOnFirstTap: true, // first tap shows the card outline for placement
-  guideStyle: "fill", // "fill" (gray card) or "edge" (thin line on the card edge)
+  guideStyle: "fill", // "fill" (gray card), "edge" (thin line on the card edge) or "corners" (corner marks only)
   guideOpacity: 1, // 0.05–1
   guideKeep: "never", // after the card touches down: "never" | "for" (guideStaySec) | "until" (the reveal)
   guideStaySec: 2,

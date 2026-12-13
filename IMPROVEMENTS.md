@@ -14,7 +14,7 @@ on an iPhone 17 Pro.
 
 - **Tap-to-build routines.** Tap dots on or off instead of drawing over them.
 - **Your own background that fills the whole screen.** A home-screen screenshot works, so it looks like you just pulled out your phone.
-- **Fits modern iPhones.** Laid out for the notch, Dynamic Island and home bar, and it scales to other screen sizes.
+- **Scales to different phones.** Calibration fits the outline to your screen, and the layout allows for notches, camera cutouts and home bars on iPhone and Android.
 - **Star Signs.** A new set: the zodiac symbol up top, that sign's constellation below.
 - **Default forces.** Your force is pre-selected, one tap from performing.
 - **Fine control of the reveal.** Timing, fades, the placement outline, and what happens afterwards.
@@ -23,7 +23,7 @@ on an iPhone 17 Pro.
 
 - **The card can't interrupt the reveal.** The countdown starts the instant the card touches the screen, and a card resting on the glass can't cancel it or trigger an exit.
 - **Reveal timing you control.** Set the delay, whether the stars appear instantly or fade in, how long they stay, and whether they vanish or fade out.
-- **Placement outline, your way.** Show it as a gray card or a thin edge line, set how faint it is, and choose whether it disappears, lingers, or stays until the reveal.
+- **Placement outline, your way.** Show it as a gray card, a thin edge line, or just four corner marks (the least for a spectator to notice), set how faint it is, and choose whether it disappears, lingers, or stays until the reveal.
 - **Clean black under the card.** A black patch sits under the card during the reveal so only the chosen holes light up. It can be trimmed so it never peeks past the card's edge.
 - **Invisible exit.** A hidden button in the bottom-left corner leaves the stage without anything visible on screen.
 - **Cleanup options.** Stay on your background, open a web page after a delay, or open it when you hold the corner. Nothing happens automatically unless you choose it.
@@ -60,5 +60,5 @@ on an iPhone 17 Pro.
 
 - **Free and open source.** No account, no ads, no tracking.
 - **Nothing leaves the phone.** Calibration, routines and the background image are stored only on the device.
-- **Installs like an app.** Add it to the home screen from Safari and it opens full screen, and it still opens with no signal.
+- **Installs like an app.** Add it to the home screen from your phone's browser (Safari on iPhone, Chrome on Android) and it opens full screen, and it still opens with no signal.
 - **Simple to host and change.** Plain HTML, CSS and JavaScript with no build step, and a README that explains the code.
