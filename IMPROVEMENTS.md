@@ -15,7 +15,7 @@ on an iPhone 17 Pro.
 - **Tap-to-build routines.** Tap dots on or off instead of drawing over them.
 - **Your own background that fills the whole screen.** A home-screen screenshot works, so it looks like you just pulled out your phone.
 - **Scales to different phones.** Calibration fits the outline to your screen, and the layout allows for notches, camera cutouts and home bars on iPhone and Android.
-- **Star Signs.** A new set: the zodiac symbol up top, that sign's constellation below.
+- **Star Signs.** A new set: the zodiac symbol, that sign's constellation, or both, on whichever grid you like.
 - **Default forces.** Your force is pre-selected, one tap from performing.
 - **Fine control of the reveal.** Timing, fades, the placement outline, and what happens afterwards.
 

@@ -118,6 +118,8 @@ function renderPanel() {
 
 // The default force set in Settings for this mode, if any.
 const signLabel = (k) => `${SIGNS[k].symbol} ${SIGNS[k].name}`;
+// Star signs follow Settings → Star signs (symbol, constellation or both).
+const signPattern = (k, s = store.load().settings) => makePattern.sign(k, s.signShow, s.signGrid);
 function defaultFor(m, s) {
   if (m === "cards" && s.forceCard) {
     const value = s.forceCard.slice(0, -1), suit = s.forceCard.slice(-1);
@@ -133,7 +135,7 @@ function defaultFor(m, s) {
     return { letters: [a, b], label: s.forceInitials, pattern: makePattern.initials(a, b) };
   }
   if (m === "signs" && SIGNS[s.forceSign])
-    return { key: s.forceSign, label: signLabel(s.forceSign), pattern: makePattern.sign(s.forceSign) };
+    return { key: s.forceSign, label: signLabel(s.forceSign), pattern: signPattern(s.forceSign, s) };
   return null;
 }
 
@@ -279,7 +281,8 @@ function initials(panel, def) {
   panel.append(st, g, row);
 }
 
-// Star sign: zodiac glyph on top, its constellation's stars below.
+// Star sign: zodiac glyph on top, its constellation's stars below (or one of
+// them, per Settings → Star signs).
 function signs(panel, def) {
   let byBirthday = false;
   let picked = def?.key ?? null;
@@ -295,7 +298,7 @@ function signs(panel, def) {
   const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const pick = (k, note = "") => {
     picked = k;
-    choose(makePattern.sign(k), signLabel(k));
+    choose(signPattern(k), signLabel(k));
     if (confirmOn) draw(note);
   };
 

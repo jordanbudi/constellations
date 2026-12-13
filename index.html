@@ -189,13 +189,16 @@
       <div class="callout">
         <b>Your setup lives only on this phone, inside this app.</b> It can be erased if you remove the app from your home screen, clear your browser's history or site data, or the phone runs very low on storage. On iPhone, if you use it in a Safari tab instead of from the home screen, it can also be erased after 7 days without opening it. Tap <b>Create Backup Text</b>, then paste the text into a note. To restore, paste it into the box below and tap <b>Restore from Backup Text</b>.
       </div>
-      <p class="hint">The backup holds calibration, settings, forces and routines. Your background image isn't included, so keep the original screenshot in your photos. Backup text is also how you move your setup to a new phone. On iPhone, the home-screen app and a Safari tab keep separate copies, and backup text moves a setup between those too. To give routines to someone else, use Builder → Share routines, which doesn't replace their calibration.</p>
+      <p class="hint">The backup holds calibration, settings, forces and routines. Your background image isn't included, so keep the original screenshot in your photos. Backup text is also how you move your setup to a new phone, or borrow a friend's calibration (see below). On iPhone, the home-screen app and a Safari tab keep separate copies, and backup text moves a setup between those too. To give routines to someone else, use Builder → Share routines, which doesn't replace their calibration.</p>
       <button id="backup-export" class="primary wide">Create Backup Text</button>
       <div class="callout good" id="backup-next" hidden>
         <b>Copied! Now paste it into a note.</b> Open your notes app, start a note called "Constellations backup" and paste. Until you paste it somewhere, the backup only exists on your clipboard.
       </div>
       <textarea id="backup-text" rows="4" placeholder="Backup text appears here. To restore, paste your saved text here."></textarea>
       <button id="backup-import" class="wide">Restore from Backup Text</button>
+      <p class="hint"><b>Restore from Backup Text</b> replaces everything: calibration, settings and routines.</p>
+      <button id="calib-import" class="wide" type="button">Import Calibration Only</button>
+      <p class="hint">Have a friend with the exact same phone model? Paste their backup text and tap <b>Import Calibration Only</b> to use their calibration while keeping your own settings and routines. Check it with Test dots afterwards, since screen zoom settings can differ.</p>
       <button id="backup-clear" class="wide" type="button" disabled>Clear Box</button>
       <p class="hint">Clear Box only empties the text box above, for example before pasting in different backup text. It doesn't clear your settings or routines.</p>
       <p class="hint" id="backup-msg"></p>

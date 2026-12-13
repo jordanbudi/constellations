@@ -43,6 +43,8 @@ export const DEFAULT_SETTINGS = {
   forceEsp: "", // ESP key, e.g. "star"
   forceInitials: "", // one or two letters, e.g. "JB"
   forceSign: "", // sign key, e.g. "leo"
+  signShow: "both", // star signs: "both" | "symbol" | "constellation"
+  signGrid: "top", // when showing one: "top" | "bottom" | "both"
 };
 
 function defaults() {
@@ -121,6 +123,18 @@ export function importJSON(text) {
   cache = null;
   localStorage.setItem(KEY, JSON.stringify(data));
   return load();
+}
+
+// Takes only the calibration (and per-grid nudges) from someone's backup
+// text, keeping this phone's settings and routines. Meant for a friend with
+// the exact same phone model.
+export function importCalibration(text) {
+  const data = JSON.parse(text);
+  if (!data.calibration) throw new Error("no calibration");
+  update((s) => {
+    s.calibration = data.calibration;
+    if (data.geometry && data.geometryVersion === GEOMETRY_VERSION) s.geometry = data.geometry;
+  });
 }
 
 export const DEFAULT_GEOMETRY_COPY = () => structuredClone(DEFAULT_GEOMETRY);

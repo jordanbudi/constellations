@@ -43,6 +43,18 @@ const FIELDS = [
     clean: (v) => v.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2), help: "One or two letters, e.g. JB. Leave empty for none." },
   { key: "forceSign", label: "Star sign", type: "select", options: SIGN_OPTIONS },
 
+  { section: "Star signs" },
+  { key: "signShow", label: "Show", type: "select", options: [
+      ["both", "Sign symbol and constellation"],
+      ["symbol", "Sign symbol only"],
+      ["constellation", "Constellation only"],
+    ], help: "Both puts the sign's symbol on the top grid and its constellation on the bottom grid. Showing one keeps the reveal simple." },
+  { key: "signGrid", label: "Where", type: "select", options: [
+      ["top", "Top grid"],
+      ["bottom", "Bottom grid"],
+      ["both", "Both grids (shown twice)"],
+    ], when: (s) => s.signShow !== "both", help: "Only used when showing one of them." },
+
   { section: "Timing" },
   { key: "delaySec", label: "Delay before the reveal", type: "range", min: 0, max: 15, step: 0.5, unit: "s",
     help: "Counted from the moment the card touches the screen." },
@@ -135,11 +147,20 @@ export function initSettings() {
     $("backup-section").open = true;
     $("backup-section").scrollIntoView({ behavior: "smooth" });
   });
+  $("calib-import").addEventListener("click", () => {
+    try {
+      store.importCalibration($("backup-text").value);
+      showSettings();
+      $("backup-msg").textContent = "Calibration imported. Your settings and routines weren't changed. Check it with Test dots.";
+    } catch {
+      $("backup-msg").textContent = "That isn't backup text with a calibration in it. Paste the whole thing, from the first { to the last }.";
+    }
+  });
   $("backup-import").addEventListener("click", () => {
     try {
       store.importJSON($("backup-text").value);
       showSettings();
-      $("backup-msg").textContent = "Restored. Your calibration, settings and routines are back.";
+      $("backup-msg").textContent = "Restored. Calibration, settings and routines now match the backup text.";
     } catch {
       $("backup-msg").textContent = "That isn't backup text. Paste the whole thing, from the first { to the last }.";
     }

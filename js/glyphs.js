@@ -216,4 +216,12 @@ function starsToRows(stars) {
   return grid.map((r) => r.join(""));
 }
 
-makePattern.sign = (key) => patternFrom(SIGNS[key].rows, starsToRows(SIGNS[key].stars));
+// show: "both" (symbol top, constellation bottom), "symbol" or "constellation".
+// grid (only when showing one): "top", "bottom" or "both" (same on each grid).
+makePattern.sign = (key, show = "both", grid = "top") => {
+  const symbol = SIGNS[key].rows;
+  const stars = starsToRows(SIGNS[key].stars);
+  if (show === "both") return patternFrom(symbol, stars);
+  const rows = show === "symbol" ? symbol : stars;
+  return patternFrom(grid === "bottom" ? null : rows, grid === "top" ? null : rows);
+};

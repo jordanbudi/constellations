@@ -44,6 +44,8 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 | Signs | zodiac glyph (♈…♓) | that sign's constellation | tap a sign, or birth month then day |
 | Routines | your design | your design | tap a routine, then one of its images |
 
+(Settings → Star signs can show just the glyph or just the constellation, on the top grid, bottom grid or both.)
+
 **Builder:** a *routine* is your own named set of *images* (like the built-in
 Cards or ESP sets). Make a routine, then add images to it: tap any dot to turn
 it on or off (no drawing). You can start an image from a built-in reveal by
