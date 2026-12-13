@@ -109,6 +109,11 @@ const FIELDS = [
       ["light", "Light"],
       ["dark", "Dark"],
     ], help: "For the menus only. The stage and Calibrate always stay dark. The ☀︎/☾ button at the top right of each screen switches too." },
+  { key: "invertFix", label: "Phone uses Invert Colors", type: "select", options: [
+      ["auto", "Detect automatically"],
+      ["on", "Yes"],
+      ["off", "No"],
+    ], help: "Only matters if your phone's Invert Colors accessibility setting is on (iPhone: Smart Invert or Classic Invert. Android: Color inversion). It would turn the reveal into black dots on a white card, so the app flips the card and dots back.\nIf Test dots shows black dots on white while your phone is inverted, choose Yes. If they look wrong while it isn't, choose No." },
   { key: "dotScale", label: "Dot size", type: "range", min: 0.5, max: 1.6, step: 0.05, unit: "×",
     help: "Bigger dots forgive small alignment errors but can light the edges of nearby decoy holes." },
   { key: "dotColor", label: "Dot color", type: "color" },
@@ -225,7 +230,7 @@ function renderSettings() {
   };
   const save = (key, value) => {
     store.update((st) => (st.settings[key] = value));
-    if (key === "theme") applyTheme();
+    if (key === "theme" || key === "invertFix") applyTheme();
     refresh();
   };
 
