@@ -65,16 +65,22 @@ export function drawDots(ctx, pattern, state, opacity = 1) {
   ctx.save();
   ctx.globalAlpha = opacity;
   ctx.fillStyle = settings.dotColor;
-  if (settings.glow) {
+  // Soft glow: a blurred halo. glowStrength (0.5–4) widens it, and above 1
+  // the dots are drawn again on top so the halo stacks up brighter.
+  const strength = settings.glow ? settings.glowStrength ?? 1 : 0;
+  if (strength > 0) {
     ctx.shadowColor = settings.dotColor;
-    ctx.shadowBlur = r * 1.2;
+    ctx.shadowBlur = r * 1.2 * strength;
   }
-  for (let i = 0; i < holes.length; i++) {
-    if (!pattern[i]) continue;
-    const p = cardToScreen(holes[i].u, holes[i].v, calib, geo, settings.mirror);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fill();
+  const passes = Math.max(1, Math.round(strength));
+  for (let pass = 0; pass < passes; pass++) {
+    for (let i = 0; i < holes.length; i++) {
+      if (!pattern[i]) continue;
+      const p = cardToScreen(holes[i].u, holes[i].v, calib, geo, settings.mirror);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }

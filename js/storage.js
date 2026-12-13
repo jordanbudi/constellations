@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS = {
   dotScale: 1.0, // lit dot diameter as a fraction of hole spacing × 0.6
   dotColor: "#ffffff",
   glow: true, // soft glow around each dot
+  glowStrength: 1, // 0.5–4: how wide and bright the glow is
   mirror: false, // turn on if you place the card face-down on the screen
   holdPortrait: true, // if the phone tips sideways, keep the stage where it is on the glass
   background: "black", // what the screen shows around the card: "black" | "white" | "custom"
