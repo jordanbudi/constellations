@@ -60,7 +60,7 @@ const FIELDS = [
     when: (s) => !!s.startMode && !!s[FORCE_KEY[s.startMode]],
     whyOff: (s) => s.startMode === "routines" ? "Off for now: Routines don't have a default force, so the app opens on the menu."
       : `Off for now: ${SET_NAME[s.startMode]} has no default force, so the app opens on the menu with ${SET_NAME[s.startMode]} showing. Set one under Default forces above to use this.`,
-    help: "Only works when the set chosen above has a default force (Routines don't have one).\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. To go in another direction, tap the bottom-left corner of the stage to get back to the menu and pick something else.\nWhen Off: the app opens on the menu with that set showing." },
+    help: "Only works when the set chosen above has a default force (Routines don't have one).\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. To go in another direction, tap the bottom-left corner of the stage to get back to the menu and pick something else.\nWhen Off: the app opens on the menu with that set showing.\nThis only happens when the app starts fresh. If you switched away and left it running in the background, coming back shows whatever screen you left it on, and phones sometimes close background apps on their own. To be sure it goes straight to the stage, close the app fully first (swipe it away in the app switcher), then open it when you're ready to perform." },
 
   { section: "Cards" },
   { key: "suitStyle", label: "Suit symbols", type: "select", options: [
