@@ -326,8 +326,7 @@ html:has(.screen.fullscreen:not([hidden])) body {
 .field-help { white-space: pre-line; grid-column: 1 / -1; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
 .field.disabled > span, .field.disabled output { opacity: 0.4; }
 .field.disabled input, .field.disabled select { opacity: 0.35; }
-.field.disabled .field-help { opacity: 0.7; }
-.field-why { grid-column: 1 / -1; font-size: 0.78rem; line-height: 1.35; color: var(--text); font-weight: 600; }
+.field.disabled .field-help { opacity: 0.55; }
 
 /* ---- default force & Ready button ---- */
 .default-force { margin: 0 0 8px; align-self: center; border: none; background: none; min-height: 32px; color: var(--accent); font-size: 0.9rem; }
@@ -361,3 +360,4 @@ details.section .field:last-child { border-bottom: none; }
 /* The home calibrate card spans the full width under the toggle. */
 .top > .notice { margin-right: -92px; width: calc(100% + 92px); margin-top: 4px; }
 .field-help strong { font-weight: 700; color: var(--text); }
+.field.disabled .field-help strong { color: inherit; }
