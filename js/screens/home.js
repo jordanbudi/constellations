@@ -18,6 +18,7 @@ import * as store from "../storage.js";
 import { perform } from "../nav.js";
 import { thumb } from "../thumb.js";
 import { openBuilderAt } from "./builder.js";
+import { openBackup } from "./settings.js";
 import {
   VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, SIGNS, SIGN_ORDER, signForDate, makePattern,
 } from "../glyphs.js";
@@ -35,8 +36,47 @@ export function initHome() {
 }
 
 export function showHome() {
-  $("calib-warning").hidden = !!store.load().calibration;
+  renderNotice();
   renderPanel();
+}
+
+// ---- first-run prompts ---------------------------------------------------------
+// One card at the top of Home, only while something needs doing:
+//   1. not calibrated yet  → "Calibrate now"
+//   2. never backed up     → "Create backup" (or "Later", which hides it until
+//      the app is next opened)
+let backupSnoozed = false;
+function renderNotice() {
+  const box = $("home-notice");
+  const data = store.load();
+  box.innerHTML = "";
+  const card = (title, text, ...buttons) => {
+    const h = document.createElement("b");
+    h.textContent = title;
+    const p = document.createElement("p");
+    p.textContent = text;
+    const row = document.createElement("div");
+    row.className = "row";
+    row.append(...buttons);
+    box.append(h, p, row);
+    box.hidden = false;
+  };
+  if (!data.calibration) {
+    return card(
+      "Start here: calibrate",
+      "Line the app up with your card once, so the dots land exactly in the holes. Reveals won't work until this is done.",
+      button("Calibrate now", () => (location.hash = "#calibrate"), "primary")
+    );
+  }
+  if (!data.backupAt && !backupSnoozed) {
+    return card(
+      "Back up your setup",
+      "Your calibration, settings and routines live only on this phone and can be lost. It takes ten seconds to save them as text in a note.",
+      button("Create backup", openBackup, "primary"),
+      button("Later", () => ((backupSnoozed = true), renderNotice()))
+    );
+  }
+  box.hidden = true;
 }
 
 // ---- the Ready button ---------------------------------------------------------

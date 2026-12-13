@@ -107,24 +107,35 @@ export function initSettings() {
     renderGeometry();
   });
   $("backup-export").addEventListener("click", async () => {
+    // Remember that a backup was made (the home screen stops reminding).
+    store.update((st) => (st.backupAt = Date.now()));
     const text = store.exportJSON();
     $("backup-text").value = text;
     try {
       await navigator.clipboard.writeText(text);
-      $("backup-export").textContent = "Copied ✓";
+      $("backup-export").textContent = "Copied!";
+      $("backup-next").hidden = false;
+      $("backup-msg").textContent = "";
     } catch {
-      $("backup-export").textContent = "Select the text below and copy";
+      $("backup-msg").textContent = "Couldn't copy automatically. Select all the text in the box, copy it, and paste it into a note.";
     }
   });
   $("backup-import").addEventListener("click", () => {
     try {
       store.importJSON($("backup-text").value);
       showSettings();
-      $("backup-import").textContent = "Restored ✓";
+      $("backup-msg").textContent = "Restored. Your calibration, settings and routines are back.";
     } catch {
-      $("backup-import").textContent = "That isn't a valid backup";
+      $("backup-msg").textContent = "That isn't backup text. Paste the whole thing, from the first { to the last }.";
     }
   });
+}
+
+// Home's "Create backup" reminder opens Settings with Backup unfolded.
+let jumpToBackup = false;
+export function openBackup() {
+  jumpToBackup = true;
+  location.hash = "#settings";
 }
 
 export function showSettings() {
@@ -142,6 +153,13 @@ export function showSettings() {
     `screen ${screen.width}×${screen.height} · lvh ${Math.round(lvh)} · top ${Math.round(safeTop)}`;
   renderSettings();
   renderGeometry();
+  $("backup-export").textContent = "Create Backup Text";
+  $("backup-next").hidden = true;
+  if (jumpToBackup) {
+    jumpToBackup = false;
+    $("backup-section").open = true;
+    $("backup-section").scrollIntoView();
+  }
 }
 
 function renderSettings() {
