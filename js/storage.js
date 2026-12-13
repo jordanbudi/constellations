@@ -46,7 +46,7 @@ export const DEFAULT_SETTINGS = {
   forceSign: "", // sign key, e.g. "leo"
   invertFix: false, // phone uses Invert Colors: flip the reveal back (no reliable way to detect it)
   theme: "auto", // menus: "auto" (match the phone) | "light" | "dark"
-  startMode: "", // set the app opens on: "" (Cards) | "cards" | "numbers" | "esp" | "initials" | "signs" | "routines"
+  startMode: "cards", // set the app opens on: "cards" | "numbers" | "esp" | "initials" | "signs" | "routines"
   autoStage: false, // open straight to the stage with that set's default force
   suitStyle: "filled", // cards: "filled" | "hollow" suit symbol
   signShow: "symbol", // star signs: "both" | "symbol" | "constellation"
@@ -84,6 +84,8 @@ export function load() {
         saved.settings.signGrid = "top";
         saved.signDefaults2 = true;
       }
+      // r44 had "" (None) as the Quick start set; it meant Cards.
+      if (saved.settings && saved.settings.startMode === "") saved.settings.startMode = "cards";
       // r31–r32 had invertFix as "auto" | "on" | "off".
       if (saved.settings && typeof saved.settings.invertFix === "string")
         saved.settings.invertFix = saved.settings.invertFix === "on";

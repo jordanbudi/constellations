@@ -49,7 +49,6 @@ const FIELDS = [
 
   { section: "Quick start" },
   { key: "startMode", label: "Open the app on", type: "select", options: [
-      ["", "None (Cards)"],
       ["cards", "Cards"],
       ["numbers", "Numbers"],
       ["esp", "ESP"],
@@ -59,8 +58,7 @@ const FIELDS = [
     ], help: "Which set is showing when you open the app." },
   { key: "autoStage", label: "Go straight to the stage", type: "check",
     when: (s) => !!s.startMode && !!s[FORCE_KEY[s.startMode]],
-    whyOff: (s) => !s.startMode ? "Off for now: choose a set above first."
-      : s.startMode === "routines" ? "Off for now: Routines don't have a default force, so the app opens on the menu."
+    whyOff: (s) => s.startMode === "routines" ? "Off for now: Routines don't have a default force, so the app opens on the menu."
       : `Off for now: ${SET_NAME[s.startMode]} has no default force, so the app opens on the menu with ${SET_NAME[s.startMode]} showing. Set one under Default forces above to use this.`,
     help: "Only works when the set chosen above has a default force (Routines don't have one).\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. To go in another direction, tap the bottom-left corner of the stage to get back to the menu and pick something else.\nWhen Off: the app opens on the menu with that set showing." },
 
