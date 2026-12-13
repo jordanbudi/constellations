@@ -108,9 +108,11 @@ export function allOnPattern() {
 // Ready-made patterns for each mode.
 export const makePattern = {
   card: (value, suit) => patternFrom(VALUES[value], SUITS[suit].rows),
+  // Takes a number (shown as two digits, 7 → "07") or a string of one or two
+  // digits ("7" → a single digit on the top grid, "07" → two digits).
   number: (n) => {
-    const s = String(n).padStart(2, "0");
-    return patternFrom(CHARS[s[0]], CHARS[s[1]]);
+    const s = typeof n === "string" ? n : String(n).padStart(2, "0");
+    return patternFrom(CHARS[s[0]], s[1] ? CHARS[s[1]] : null);
   },
   esp: (key) => patternFrom(ESP[key].rows, null),
   initials: (first, second) => patternFrom(first ? CHARS[first] : null, second ? CHARS[second] : null),

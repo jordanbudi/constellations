@@ -1,4 +1,4 @@
-// Settings: timings, background, cleanup, look, card geometry, backup.
+// Settings: picking, default forces, timings, background, cleanup, look, backup.
 // Every change saves immediately; there is no Save button to forget.
 //
 // To add a setting: add a default in storage.js (DEFAULT_SETTINGS) and a row
@@ -21,7 +21,11 @@ const NONE = [["", "None"]];
 const CARD_OPTIONS = NONE.concat(
   SUIT_ORDER.flatMap((s) => VALUE_ORDER.map((v) => [v + s, v + SUITS[s].symbol]))
 );
-const NUMBER_OPTIONS = NONE.concat(Array.from({ length: 100 }, (_, n) => [String(n).padStart(2, "0"), String(n).padStart(2, "0")]));
+const two = (n) => String(n).padStart(2, "0");
+const NUMBER_OPTIONS = NONE.concat(
+  Array.from({ length: 10 }, (_, n) => [String(n), `${n} (one digit)`]),
+  Array.from({ length: 100 }, (_, n) => [two(n), two(n)])
+);
 const ESP_OPTIONS = NONE.concat(ESP_ORDER.map((k) => [k, `${ESP[k].symbol} ${ESP[k].name}`]));
 const SIGN_OPTIONS = NONE.concat(SIGN_ORDER.map((k) => [k, `${SIGNS[k].symbol} ${SIGNS[k].name}`]));
 
@@ -95,16 +99,6 @@ const FIELDS = [
     help: "Raise this if black shows around the real card during the reveal. The dots don't move." },
   { key: "mirror", label: "Mirror (card placed face-down)", type: "check",
     help: "Only if you lay the card on the screen back-side up." },
-];
-
-const GEO_FIELDS = [
-  { path: ["top", "u"], label: "Top grid, first hole, across (u)" },
-  { path: ["top", "v"], label: "Top grid, first hole, down (v)" },
-  { path: ["bottom", "u"], label: "Bottom grid, first hole, across (u)" },
-  { path: ["bottom", "v"], label: "Bottom grid, first hole, down (v)" },
-  { path: ["pitchU"], label: "Hole spacing across" },
-  { path: ["pitchV"], label: "Hole spacing down" },
-  { path: ["aspect"], label: "Card height ÷ width" },
 ];
 
 export function initSettings() {
@@ -362,27 +356,11 @@ function backgroundPicker(s) {
   return frag;
 }
 
+// Hole positions are adjusted by eye in Calibrate (Top grid / Bottom grid);
+// here we only say whether they've been changed, and offer a reset.
 function renderGeometry() {
-  const form = $("geometry-form");
-  form.innerHTML = "";
   const geo = store.load().geometry;
-  for (const f of GEO_FIELDS) {
-    const row = document.createElement("label");
-    row.className = "field number";
-    const name = document.createElement("span");
-    name.textContent = f.label;
-    const input = document.createElement("input");
-    input.type = "number";
-    input.step = "0.001";
-    input.inputMode = "decimal";
-    input.value = f.path.reduce((o, k) => o[k], geo);
-    input.onchange = () =>
-      store.update((st) => {
-        let o = st.geometry;
-        for (const k of f.path.slice(0, -1)) o = o[k];
-        o[f.path.at(-1)] = +input.value;
-      });
-    row.append(name, input);
-    form.append(row);
-  }
+  const same = JSON.stringify(geo) === JSON.stringify(store.DEFAULT_GEOMETRY_COPY());
+  $("geometry-state").textContent = same ? "Currently using the built-in hole map." : "Currently using your adjusted hole positions.";
+  $("geometry-reset").disabled = same;
 }

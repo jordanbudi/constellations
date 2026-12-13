@@ -1,11 +1,11 @@
 // Offline support: caches the app's files so it opens with no signal
 // (useful in a venue basement). Bump VERSION whenever you change any file,
 // so phones pick up the new version.
-const VERSION = "v22";
+const VERSION = "v23";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/style.css", "icons/icon.svg",
   "js/app.js", "js/nav.js", "js/version.js", "js/storage.js", "js/geometry.js", "js/glyphs.js",
-  "js/render.js", "js/background.js",
+  "js/render.js", "js/background.js", "js/thumb.js",
   "js/screens/home.js", "js/screens/stage.js", "js/screens/calibrate.js",
   "js/screens/builder.js", "js/screens/settings.js",
 ];

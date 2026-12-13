@@ -39,7 +39,7 @@ export const DEFAULT_SETTINGS = {
   confirmPick: false, // after picking, show "Q♥ · Perform / Change" before the stage
   // Forces: one-tap buttons (★) at the top of each picker. "" = none.
   forceCard: "", // e.g. "QH"
-  forceNumber: "", // "00"–"99"
+  forceNumber: "", // "0"–"9" (one digit, top grid) or "00"–"99"
   forceEsp: "", // ESP key, e.g. "star"
   forceInitials: "", // one or two letters, e.g. "JB"
   forceSign: "", // sign key, e.g. "leo"
@@ -51,7 +51,8 @@ function defaults() {
     settings: { ...DEFAULT_SETTINGS },
     geometry: structuredClone(DEFAULT_GEOMETRY),
     geometryVersion: GEOMETRY_VERSION,
-    routines: [], // [{ id, name, pattern: [98 booleans] }]
+    // A routine is a named set of images; an image is a named dot pattern.
+    routines: [], // [{ id, name, images: [{ id, name, pattern: [98 booleans] }] }]
   };
 }
 
@@ -75,6 +76,17 @@ export function load() {
           saved.settings.cleanupDelaySec = 0;
         }
         delete saved.settings.redirect;
+      }
+      // Before r23 a "routine" was a single pattern. Those become the images
+      // of one routine.
+      if (Array.isArray(saved.routines) && saved.routines.some((r) => r.pattern && !r.images)) {
+        const old = saved.routines.filter((r) => r.pattern && !r.images);
+        saved.routines = saved.routines.filter((r) => r.images);
+        saved.routines.unshift({
+          id: "r" + Date.now().toString(36),
+          name: "My routine",
+          images: old.map((r) => ({ id: r.id, name: r.name, pattern: r.pattern })),
+        });
       }
       cache = {
         ...base,

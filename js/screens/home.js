@@ -1,10 +1,10 @@
 // Home: pick a mode, then pick what to reveal.
 //   Cards     tap a value, then a suit
-//   Numbers   tap two digits (00–99)
+//   Numbers   tap one or two digits
 //   ESP       tap a symbol
 //   Initials  tap one or two letters
 //   Signs     tap a star sign, or a birthday month then day
-//   Routines  tap a saved custom routine
+//   Routines  tap one of your routines, then one of its images
 //
 // Two ways to finish (Settings → Picking → "Confirm before performing"):
 //   off  the last tap of a pick goes straight to the stage
@@ -16,6 +16,7 @@
 
 import * as store from "../storage.js";
 import { perform } from "../nav.js";
+import { thumb } from "../thumb.js";
 import {
   VALUE_ORDER, SUITS, SUIT_ORDER, ESP, ESP_ORDER, SIGNS, SIGN_ORDER, signForDate, makePattern,
 } from "../glyphs.js";
@@ -91,8 +92,8 @@ function defaultFor(m, s) {
     if (VALUE_ORDER.includes(value) && SUITS[suit])
       return { value, suit, label: value + SUITS[suit].symbol, pattern: makePattern.card(value, suit) };
   }
-  if (m === "numbers" && /^\d\d$/.test(s.forceNumber))
-    return { digits: [+s.forceNumber[0], +s.forceNumber[1]], label: s.forceNumber, pattern: makePattern.number(+s.forceNumber) };
+  if (m === "numbers" && /^\d{1,2}$/.test(s.forceNumber))
+    return { digits: [...s.forceNumber].map(Number), label: s.forceNumber, pattern: makePattern.number(s.forceNumber) };
   if (m === "esp" && ESP[s.forceEsp])
     return { key: s.forceEsp, label: `${ESP[s.forceEsp].symbol} ${ESP[s.forceEsp].name}`, pattern: makePattern.esp(s.forceEsp) };
   if (m === "initials" && /^[A-Z]{1,2}$/.test(s.forceInitials)) {
@@ -170,28 +171,35 @@ function cards(panel, def) {
   panel.append(st, values, suits);
 }
 
+// One digit (top grid only) or two.
 function numbers(panel, def) {
   let digits = def ? [...def.digits] : [];
   const st = status("");
   const pad = grid(5, "big");
   const update = () => {
-    st.textContent = digits.length === 2 ? digits.join("") : digits.length ? `${digits[0]}_` : "Tap two digits";
+    st.textContent = digits.length === 2 ? digits.join("")
+      : digits.length ? `${digits[0]}_   ` + (confirmOn ? "(tap a second digit, or perform with one)" : "(tap Show for one digit)")
+      : "Tap one or two digits";
   };
   for (let d = 0; d <= 9; d++) {
     pad.append(button(String(d), () => {
       if (digits.length === 2) digits = [];
       digits.push(d);
       update();
-      if (digits.length === 2) choose(makePattern.number(digits[0] * 10 + digits[1]), digits.join(""));
-      else choose(null, "", false);
+      // One digit is already a valid pick when confirming; a second finishes it.
+      choose(makePattern.number(digits.join("")), digits.join(""), digits.length === 2);
     }));
   }
   update();
-  panel.append(st, pad, button("Clear", () => {
+  const row = document.createElement("div");
+  row.className = "row";
+  if (!confirmOn) row.append(button("Show", () => digits.length === 1 && perform(makePattern.number(String(digits[0])), String(digits[0])), "primary"));
+  row.append(button("Clear", () => {
     digits = [];
     update();
     choose(null, "", false);
   }));
+  panel.append(st, pad, row);
 }
 
 function esp(panel, def) {
@@ -298,21 +306,52 @@ function signs(panel, def) {
   panel.append(toggle, st, body);
 }
 
+// Your own routines (made in the Builder): pick a routine, then an image.
+// With only one routine, its images show straight away.
+let openRoutine = null; // id of the routine whose images are showing
 function routines(panel) {
-  const list = store.load().routines;
+  const list = store.load().routines.filter((r) => r.images.length);
   if (!list.length) {
     panel.append(status("No routines yet. Make one in the Builder."));
     return;
   }
-  const ul = document.createElement("ul");
-  ul.className = "list";
-  for (const r of list) {
-    const li = document.createElement("li");
-    li.append(keyed(r.name, r.id, () => {
-      mark(ul, r.id);
-      choose(r.pattern, r.name);
-    }));
-    ul.append(li);
-  }
-  panel.append(status("Tap a routine"), ul);
+  const st = status("");
+  const body = document.createElement("div");
+  const draw = () => {
+    body.innerHTML = "";
+    const r = list.length === 1 ? list[0] : list.find((x) => x.id === openRoutine);
+    if (!r) {
+      st.textContent = "Tap a routine";
+      const ul = document.createElement("ul");
+      ul.className = "list";
+      for (const x of list) {
+        const li = document.createElement("li");
+        const b = button("", () => ((openRoutine = x.id), choose(null, "", false), draw()), "routine-row");
+        b.innerHTML = "<span></span><small></small>";
+        b.firstChild.textContent = x.name;
+        b.lastChild.textContent = `${x.images.length} ›`;
+        li.append(b);
+        ul.append(li);
+      }
+      body.append(ul);
+      return;
+    }
+    st.textContent = r.name;
+    const tiles = document.createElement("div");
+    tiles.className = "tiles";
+    for (const img of r.images) {
+      const b = keyed("", img.id, () => {
+        mark(tiles, img.id);
+        choose(img.pattern, img.name);
+      }, "tile");
+      const cap = document.createElement("span");
+      cap.textContent = img.name;
+      b.append(thumb(img.pattern), cap);
+      tiles.append(b);
+    }
+    body.append(tiles);
+    if (list.length > 1) body.append(button("‹ Routines", () => ((openRoutine = null), choose(null, "", false), draw())));
+  };
+  draw();
+  panel.append(st, body);
 }

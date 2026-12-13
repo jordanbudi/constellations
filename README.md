@@ -38,16 +38,17 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 | Mode | Top grid | Bottom grid | How to pick |
 |---|---|---|---|
 | Cards | value (A–K) | suit | tap value, then suit |
-| Numbers | first digit | second digit | tap two digits |
+| Numbers | first digit | second digit | tap one or two digits |
 | ESP | symbol | (dark) | tap symbol |
 | Initials | first letter | second letter | tap two letters, or one + Show |
 | Signs | zodiac glyph (♈…♓) | that sign's constellation | tap a sign, or birth month then day |
-| Routines | your design | your design | tap a saved routine |
+| Routines | your design | your design | tap a routine, then one of its images |
 
-**Builder:** tap any dot to turn it on or off (no drawing). You can start from a
-built-in reveal by typing `QH`, `10S`, `42`, `star` or `JB` (`i:JS` forces
-initials J S rather than the Jack of Spades), then change dots and save it as a
-routine.
+**Builder:** a *routine* is your own named set of *images* (like the built-in
+Cards or ESP sets). Make a routine, then add images to it: tap any dot to turn
+it on or off (no drawing). You can start an image from a built-in reveal by
+typing `QH`, `10S`, `7`, `42`, `star` or `JB` (`i:JS` forces initials J S
+rather than the Jack of Spades), then change dots and save it.
 
 **Sharing routines:** Builder → Share routines copies just your routines as
 text. Whoever pastes it gets them added to their own list; their calibration
@@ -88,6 +89,7 @@ manifest.webmanifest    home-screen app name/icon
 js/
   app.js                router: maps #home, #stage, #test, #calibrate, #builder, #settings to screens
   nav.js                perform(pattern, label): sends a pattern to the stage
+  thumb.js              small card picture of a pattern (routine image tiles)
   geometry.js           WHERE the holes are on the card, and card→screen maths
   glyphs.js             WHAT each reveal looks like (7×7 dot pictures) + pattern helpers
   storage.js            saved data (localStorage) and default settings
@@ -97,7 +99,7 @@ js/
     home.js             mode tabs, pickers, default forces and the "Ready to perform" button
     stage.js            performance sequence (taps, delay, fades, redirect)
     calibrate.js        drag/pinch/rotate + nudge buttons
-    builder.js          tap-to-toggle editor and saved routines
+    builder.js          routines (sets of images) and the tap-to-toggle image editor
     settings.js         settings form, built from a FIELDS list (group → section fold-outs → fields)
 ```
 

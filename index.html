@@ -79,57 +79,73 @@
     </div>
   </section>
 
-  <!-- BUILDER: tap dots on/off to make a custom pattern -->
+  <!-- BUILDER: routines (sets of images) and the tap-the-dots image editor -->
   <section id="builder" class="screen" hidden>
     <header class="top">
-      <a href="#home" class="back">‹ Back</a>
-      <h2>Builder</h2>
+      <button id="builder-back" class="back-btn">‹ Back</button>
+      <h2 id="builder-title">Builder</h2>
     </header>
-    <p class="hint">Make your own reveal: tap dots on or off, name it, tap <b>Save</b>. Each saved routine shows up under Home → Routines.</p>
-    <div class="builder-status">
-      <span id="builder-editing">New routine</span>
-      <button id="builder-new">+ New routine</button>
-    </div>
-    <div class="builder-wrap">
-      <svg id="builder-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-    </div>
-    <div class="builder-controls">
-      <div class="row">
-        <input id="builder-name" placeholder="Name, e.g. Opener" autocomplete="off" autocorrect="off" spellcheck="false">
-        <button id="builder-save" class="primary">Save</button>
-      </div>
-      <div class="row">
-        <button id="builder-save-new" hidden>Save as new routine</button>
-        <button id="builder-preview">Preview on stage</button>
-      </div>
-      <div class="row">
-        <button id="builder-clear">Clear all</button>
-        <button id="builder-clear-top">Clear top</button>
-        <button id="builder-clear-bottom">Clear bottom</button>
-      </div>
+
+    <!-- 1. All routines -->
+    <div id="b-list">
+      <p class="hint">A routine is your own set of images, like Cards or ESP but made by you. Open one to add or change its images. Each routine shows up under Home → Routines.</p>
+      <ul id="b-routines" class="list"></ul>
+      <button id="b-new-routine" class="primary wide">+ New routine</button>
+
       <details class="section">
-        <summary>Start from a built-in reveal</summary>
-        <p class="hint">Loads a built-in pattern into the grid so you can tweak it. Type a card (QH, 10S), a number (42), an ESP symbol (star, waves), a sign (leo) or initials (JB, or i:JS).</p>
+        <summary>Share routines with someone</summary>
+        <p class="hint">Copies all your routines as text: send it by Messages or keep it in a note. Pasting someone's text adds their routines to yours and leaves your calibration and settings alone.</p>
         <div class="row">
-          <input id="builder-seed" placeholder="QH, 42, star, leo, JB…" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
-          <button id="builder-load">Load</button>
+          <button id="routines-export">Copy all as text</button>
+          <button id="routines-import">Add from pasted text</button>
         </div>
+        <textarea id="routines-text" rows="3" placeholder="Routine text appears here, or paste some in"></textarea>
       </details>
     </div>
 
-    <h3>Your routines</h3>
-    <p class="hint"><b>Edit</b> opens a routine above; Save then updates it. <b>Duplicate</b> makes a separate copy to change without touching the original.</p>
-    <ul id="builder-list" class="list"></ul>
+    <!-- 2. One routine: its images -->
+    <div id="b-routine" hidden>
+      <label class="stack">Routine name
+        <input id="b-routine-name" placeholder="e.g. Movie posters" autocomplete="off" autocorrect="off" spellcheck="false">
+      </label>
+      <p class="hint">Tap an image to change it. These are the choices you'll see under Home → Routines.</p>
+      <div id="b-images" class="tiles"></div>
+      <button id="b-add-image" class="primary wide">+ Add image</button>
+      <button id="b-delete-routine" class="danger wide">Delete this routine</button>
+    </div>
 
-    <details class="section">
-      <summary>Share routines with someone</summary>
-      <p class="hint">Copies all your routines as text: send it by Messages or keep it in a note. Pasting someone's text adds their routines to yours and leaves your calibration and settings alone.</p>
-      <div class="row">
-        <button id="routines-export">Copy all as text</button>
-        <button id="routines-import">Add from pasted text</button>
+    <!-- 3. One image: tap dots on or off -->
+    <div id="b-image" hidden>
+      <p class="hint">Tap dots to turn them on or off. Top grid is the upper 7×7, bottom grid the lower 7×7.</p>
+      <div class="builder-wrap">
+        <svg id="builder-svg" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
-      <textarea id="routines-text" rows="3" placeholder="Routine text appears here, or paste some in"></textarea>
-    </details>
+      <div class="builder-controls">
+        <div class="row">
+          <input id="builder-name" placeholder="Image name, e.g. Jaws" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button id="builder-save" class="primary">Save image</button>
+        </div>
+        <p class="hint" id="builder-msg"></p>
+        <div class="row">
+          <button id="builder-clear">Clear all</button>
+          <button id="builder-clear-top">Clear top</button>
+          <button id="builder-clear-bottom">Clear bottom</button>
+        </div>
+        <div class="row">
+          <button id="builder-preview">Preview on stage</button>
+          <button id="b-duplicate-image">Duplicate</button>
+          <button id="b-delete-image" class="danger">Delete</button>
+        </div>
+        <details class="section">
+          <summary>Start from a built-in reveal</summary>
+          <p class="hint">Loads a built-in pattern into the grid so you can tweak it. Type a card (QH, 10S), a number (7, 42), an ESP symbol (star, waves), a sign (leo) or initials (JB, or i:JS).</p>
+          <div class="row">
+            <input id="builder-seed" placeholder="QH, 42, star, leo, JB…" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button id="builder-load">Load</button>
+          </div>
+        </details>
+      </div>
+    </div>
   </section>
 
   <!-- SETTINGS -->
@@ -144,7 +160,7 @@
         <li><b>Calibrate</b> once per phone: lay the card on the screen and line up the outline.</li>
         <li>Pick a mode and tap what to reveal. The screen goes to your background.</li>
         <li>Tap once to see where the card goes, then lay the card down. The stars light up after the delay.</li>
-        <li>To leave the stage, tap the bottom-left corner.</li>
+        <li>To leave the stage, tap the bottom-left corner (it's an invisible button). Before your first tap, or after the reveal, holding anywhere for 1.5 seconds also works.</li>
         <li><b>Back up</b> after any change you'd hate to redo (see Backup below).</li>
       </ol>
     </details>
@@ -153,10 +169,10 @@
 
     <p class="group-label">Advanced</p>
     <details class="section">
-      <summary>Card geometry</summary>
-      <p class="hint">Only touch these if dots land a little off the holes after calibrating. Units are fractions of the card's width (u) and height (v).</p>
-      <form id="geometry-form" class="form"></form>
-      <button id="geometry-reset">Reset geometry to defaults</button>
+      <summary>Hole positions</summary>
+      <p class="hint">If the dots land a little off the holes, fix it by eye in <b>Calibrate</b>: choose <b>Top grid</b> or <b>Bottom grid</b> there and nudge that grid with the arrows and +/−. This button undoes those grid nudges and goes back to the built-in hole map (your card position stays).</p>
+      <button id="geometry-reset" type="button">Reset hole positions to built-in</button>
+      <p class="hint" id="geometry-state"></p>
     </details>
 
     <details class="section" id="backup-section">
