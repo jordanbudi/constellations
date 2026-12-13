@@ -46,7 +46,7 @@ export const DEFAULT_SETTINGS = {
   forceSign: "", // sign key, e.g. "leo"
   invertFix: false, // phone uses Invert Colors: flip the reveal back (no reliable way to detect it)
   theme: "auto", // menus: "auto" (match the phone) | "light" | "dark"
-  signShow: "both", // star signs: "both" | "symbol" | "constellation"
+  signShow: "symbol", // star signs: "both" | "symbol" | "constellation"
   signGrid: "top", // when showing one: "top" | "bottom" | "both"
 };
 
@@ -73,6 +73,13 @@ export function load() {
       if (saved.geometryVersion !== GEOMETRY_VERSION) {
         saved.geometry = structuredClone(DEFAULT_GEOMETRY);
         saved.geometryVersion = GEOMETRY_VERSION;
+      }
+      // r28–r36 defaulted star signs to symbol + constellation; switch once
+      // to the new default (symbol only, top grid).
+      if (saved.settings && !saved.signDefaults2) {
+        saved.settings.signShow = "symbol";
+        saved.settings.signGrid = "top";
+        saved.signDefaults2 = true;
       }
       // r31–r32 had invertFix as "auto" | "on" | "off".
       if (saved.settings && typeof saved.settings.invertFix === "string")

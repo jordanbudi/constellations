@@ -41,10 +41,10 @@ It's plain HTML, CSS and JavaScript with no build step and no server. Everything
 | Numbers | first digit | second digit | tap one or two digits |
 | ESP | symbol | (dark) | tap symbol |
 | Initials | first letter | second letter | tap two letters, or one + Show |
-| Signs | zodiac glyph (♈…♓) | that sign's constellation | tap a sign, or birth month then day |
+| Star Signs | zodiac glyph (♈…♓) | that sign's constellation (if turned on) | tap a sign, or birth month then day |
 | Routines | your design | your design | tap a routine, then one of its images |
 
-(Settings → Star signs can show just the glyph or just the constellation, on the top grid, bottom grid or both.)
+(Star Signs shows just the glyph on the top grid by default. Settings → Star signs can add the constellation, show the constellation instead, or move it to the bottom grid or both grids.)
 
 **Builder:** a *routine* is your own named set of *images* (like the built-in
 Cards or ESP sets). Make a routine, then add images to it: tap any dot to turn
