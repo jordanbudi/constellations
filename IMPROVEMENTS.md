@@ -37,6 +37,7 @@ on an iPhone 17 Pro.
 - **Star Signs by birthday.** Pick the sign directly, or tap a birth month and day and the app works out the sign.
 - **Optional "Ready to perform" step.** Selections only highlight, and a "Ready to perform with Q♥" button stays grayed out until the pick is complete. Catch a mis-tap before the phone is in play.
 - **Default forces.** Set one per set (card, number, ESP symbol, initials, star sign). It opens pre-selected and labeled.
+- **Zero-tap quick start.** Optionally open the app straight to the stage with your default force. Tap the bottom-left corner to back out and pick something else.
 
 ## Building routines
 

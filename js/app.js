@@ -7,13 +7,13 @@
 //   #settings   timings, redirect, look, geometry, backup
 
 import * as store from "./storage.js";
-import { initHome, showHome } from "./screens/home.js";
+import { initHome, showHome, defaultFor } from "./screens/home.js";
 import { startStage, stopStage } from "./screens/stage.js";
 import { startCalibrate, stopCalibrate } from "./screens/calibrate.js";
 import { initBuilder, showBuilder } from "./screens/builder.js";
 import { initSettings, showSettings } from "./screens/settings.js";
 import { allOnPattern } from "./glyphs.js";
-import { takePending } from "./nav.js";
+import { takePending, perform } from "./nav.js";
 import { initTheme } from "./theme.js";
 
 const screens = ["home", "stage", "calibrate", "builder", "settings"];
@@ -86,7 +86,17 @@ initBuilder();
 initSettings();
 initTheme(() => location.hash === "#settings" && showSettings());
 window.addEventListener("hashchange", route);
-route();
+// Quick start: on a fresh open, go straight to the stage with the default
+// force of the set chosen in Settings → Quick start (if that's turned on).
+const quick = (() => {
+  const st = store.load();
+  const s = st.settings;
+  if (!s.autoStage || !s.startMode || !st.calibration) return null;
+  if (!["", "#", "#home"].includes(location.hash)) return null;
+  return defaultFor(s.startMode, s);
+})();
+if (quick) perform(quick.pattern, quick.label);
+else route();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

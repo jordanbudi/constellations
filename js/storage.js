@@ -46,6 +46,8 @@ export const DEFAULT_SETTINGS = {
   forceSign: "", // sign key, e.g. "leo"
   invertFix: false, // phone uses Invert Colors: flip the reveal back (no reliable way to detect it)
   theme: "auto", // menus: "auto" (match the phone) | "light" | "dark"
+  startMode: "", // set the app opens on: "" (Cards) | "cards" | "numbers" | "esp" | "initials" | "signs" | "routines"
+  autoStage: false, // open straight to the stage with that set's default force
   suitStyle: "filled", // cards: "filled" | "hollow" suit symbol
   signShow: "symbol", // star signs: "both" | "symbol" | "constellation"
   signGrid: "top", // when showing one: "top" | "bottom" | "both"

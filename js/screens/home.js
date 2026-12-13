@@ -26,6 +26,7 @@ let mode = "cards";
 const $ = (id) => document.getElementById(id);
 
 export function initHome() {
+  mode = store.load().settings.startMode || "cards";
   $("mode-tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-mode]");
     if (!b) return;
@@ -122,7 +123,7 @@ const cardPattern = (v, suit, s = store.load().settings) => makePattern.card(v, 
 const signLabel = (k) => `${SIGNS[k].symbol} ${SIGNS[k].name}`;
 // Star signs follow Settings → Star signs (symbol, constellation or both).
 const signPattern = (k, s = store.load().settings) => makePattern.sign(k, s.signShow, s.signGrid);
-function defaultFor(m, s) {
+export function defaultFor(m, s) {
   if (m === "cards" && s.forceCard) {
     const value = s.forceCard.slice(0, -1), suit = s.forceCard.slice(-1);
     if (VALUE_ORDER.includes(value) && SUITS[suit])

@@ -19,6 +19,8 @@ const $ = (id) => document.getElementById(id);
 //   group – a small label above a run of sections (Performance, Setup)
 //   clean – (value) => value, tidies typed text before it's saved
 const NONE = [["", "None"]];
+// Which default-force setting belongs to each set (for Quick start).
+const FORCE_KEY = { cards: "forceCard", numbers: "forceNumber", esp: "forceEsp", initials: "forceInitials", signs: "forceSign" };
 const CARD_OPTIONS = NONE.concat(
   SUIT_ORDER.flatMap((s) => VALUE_ORDER.map((v) => [v + s, v + SUITS[s].symbol]))
 );
@@ -43,6 +45,20 @@ const FIELDS = [
   { key: "forceInitials", label: "Initials", type: "text",
     clean: (v) => v.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2), help: "One or two letters, e.g. JB. Leave empty for none." },
   { key: "forceSign", label: "Star sign", type: "select", options: SIGN_OPTIONS },
+
+  { section: "Quick start" },
+  { key: "startMode", label: "Open the app on", type: "select", options: [
+      ["", "None (Cards)"],
+      ["cards", "Cards"],
+      ["numbers", "Numbers"],
+      ["esp", "ESP"],
+      ["initials", "Initials"],
+      ["signs", "Star Signs"],
+      ["routines", "Routines"],
+    ], help: "Which set is showing when you open the app." },
+  { key: "autoStage", label: "Go straight to the stage", type: "check",
+    when: (s) => !!s.startMode && !!s[FORCE_KEY[s.startMode]],
+    help: "Only works when the set chosen above has a default force (Routines don't have one).\nWhen On: opening the app skips the menu and goes right to the stage with that default force, so it's zero taps to perform. To go in another direction, tap the bottom-left corner of the stage to get back to the menu and pick something else.\nWhen Off: the app opens on the menu with that set showing." },
 
   { section: "Cards" },
   { key: "suitStyle", label: "Suit symbols", type: "select", options: [
