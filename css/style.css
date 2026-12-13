@@ -73,8 +73,8 @@ html, body {
    black on a white card), but the physical card is still black. Flip the
    drawn card and dots back so they look right through the card. The
    background picture is left to the phone.
-   Set by js/theme.js: detected automatically where the phone reports it, or
-   forced in Settings -> Look -> "Phone uses Invert Colors". */
+   Set by js/theme.js from Settings -> Look -> "Phone uses Invert Colors"
+   (phones don't reliably report inversion, so it's a manual switch). */
 :root.invert-fix #stage-canvas, :root.invert-fix #calib-canvas { filter: invert(1); }
 
 /* Sun/moon toggle at the top right of each menu screen. */

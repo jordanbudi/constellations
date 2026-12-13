@@ -43,7 +43,7 @@ export const DEFAULT_SETTINGS = {
   forceEsp: "", // ESP key, e.g. "star"
   forceInitials: "", // one or two letters, e.g. "JB"
   forceSign: "", // sign key, e.g. "leo"
-  invertFix: "auto", // un-invert the reveal when the phone inverts colors: "auto" | "on" | "off"
+  invertFix: false, // phone uses Invert Colors: flip the reveal back (no reliable way to detect it)
   theme: "auto", // menus: "auto" (match the phone) | "light" | "dark"
   signShow: "both", // star signs: "both" | "symbol" | "constellation"
   signGrid: "top", // when showing one: "top" | "bottom" | "both"
@@ -73,6 +73,9 @@ export function load() {
         saved.geometry = structuredClone(DEFAULT_GEOMETRY);
         saved.geometryVersion = GEOMETRY_VERSION;
       }
+      // r31–r32 had invertFix as "auto" | "on" | "off".
+      if (saved.settings && typeof saved.settings.invertFix === "string")
+        saved.settings.invertFix = saved.settings.invertFix === "on";
       // Older versions had a single "redirect" on/off switch.
       if (saved.settings && "redirect" in saved.settings) {
         if (saved.settings.redirect && !saved.settings.cleanup) {

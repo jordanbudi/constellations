@@ -8,7 +8,6 @@
 import * as store from "./storage.js";
 
 const phoneDark = window.matchMedia("(prefers-color-scheme: dark)");
-const phoneInverted = window.matchMedia("(inverted-colors: inverted)");
 
 export function currentTheme() {
   const t = store.load().settings.theme;
@@ -18,9 +17,8 @@ export function currentTheme() {
 
 export function applyTheme() {
   const t = currentTheme();
-  // Invert Colors guard (see css): settings.invertFix "auto" | "on" | "off".
-  const fix = store.load().settings.invertFix;
-  document.documentElement.classList.toggle("invert-fix", fix === "on" || (fix !== "off" && phoneInverted.matches));
+  // Invert Colors guard (see css), set by hand in Settings → Look.
+  document.documentElement.classList.toggle("invert-fix", store.load().settings.invertFix === true);
   document.documentElement.dataset.theme = t;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = t === "light" ? "#f5f6f8" : "#000000";
@@ -49,6 +47,5 @@ export function initTheme(onChange = () => {}) {
     header.append(b);
   }
   phoneDark.addEventListener("change", applyTheme);
-  phoneInverted.addEventListener("change", applyTheme);
   applyTheme();
 }
