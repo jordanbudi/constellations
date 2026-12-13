@@ -360,3 +360,4 @@ details.section .field:last-child { border-bottom: none; }
 #calib-lock { white-space: nowrap; font-size: 0.82rem; }
 /* The home calibrate card spans the full width under the toggle. */
 .top > .notice { margin-right: -92px; width: calc(100% + 92px); margin-top: 4px; }
+.field-help strong { font-weight: 700; color: var(--text); }
