@@ -1,7 +1,7 @@
 // Offline support: caches the app's files so it opens with no signal
 // (useful in a venue basement). Bump VERSION whenever you change any file,
 // so phones pick up the new version.
-const VERSION = "v57";
+const VERSION = "v58";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/style.css", "icons/icon.svg",
   "js/app.js", "js/nav.js", "js/version.js", "js/storage.js", "js/geometry.js", "js/glyphs.js",
@@ -28,8 +28,10 @@ self.addEventListener("activate", (e) => {
 // which made updates look like they hadn't arrived).
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  const sameOrigin = new URL(e.request.url).origin === location.origin;
-  const req = sameOrigin ? new Request(e.request.url, { cache: "no-cache", credentials: "same-origin" }) : e.request;
+  // Only the app's own files are handled here. Anything from another site
+  // (the GoatCounter visit counter) goes straight to the network, uncached.
+  if (new URL(e.request.url).origin !== location.origin) return;
+  const req = new Request(e.request.url, { cache: "no-cache", credentials: "same-origin" });
   e.respondWith(
     fetch(req)
       .then((res) => {

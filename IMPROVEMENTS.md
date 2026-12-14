@@ -85,7 +85,8 @@ on an iPhone 17 Pro.
 
 ## Under the hood
 
-- **Free and open source.** No account, no ads, no tracking.
+- **Free and open source.** No account, no ads, no cookies.
+- **Anonymous visit counts only.** A privacy-friendly counter (GoatCounter) tallies page visits, where visitors came from, country and device type. No cookies, no personal data, and nothing about your picks, routines or setup.
 - **Nothing leaves the phone.** Calibration, routines and the background image are stored only on the device.
 - **Installs like an app.** Add it to the home screen from your phone's browser (Safari on iPhone, Chrome on Android) and it opens full screen, and it still opens with no signal.
 - **Simple to host and change.** Plain HTML, CSS and JavaScript with no build step, and a README that explains the code.
