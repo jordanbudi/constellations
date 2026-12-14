@@ -36,7 +36,7 @@ on an iPhone 17 Pro.
 - **Dot size.** Shrink or grow the dots to suit your phone and how exactly the card lines up.
 - **Dot color.** Any color you like for the stars.
 - **Soft glow with adjustable strength.** A halo around each dot so the holes look like they shine, from subtle to bright.
-- **Hollow or filled suits.** Card suits can be solid or drawn as outlines.
+- **Filled-in suits.** Card suits are solid by default, which reads more easily through the holes than outlines. Prefer the outline look? Switch to hollow suits in Settings.
 - **Symbols tuned for the 7×7 grid.** A bolder, easier-to-read spade, and star-sign symbols drawn to read clearly through the holes.
 - **Card flipped over?** A mirror setting covers laying the card with its bigger hole at the top right.
 
