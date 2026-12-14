@@ -37,7 +37,7 @@ on an iPhone 17 Pro.
 - **Dot color.** Any color you like for the stars.
 - **Soft glow with adjustable strength.** A halo around each dot so the holes look like they shine, from subtle to bright.
 - **Hollow or filled suits.** Card suits can be solid or drawn as outlines.
-- **Redrawn symbols.** Cleaner spade, a plain zero, a clearer 10, and reworked star-sign symbols (Gemini, Cancer, Leo, Virgo, Capricorn), all tuned for a 7×7 grid.
+- **Symbols tuned for the 7×7 grid.** A bolder, easier-to-read spade, and star-sign symbols drawn to read clearly through the holes.
 - **Card flipped over?** A mirror setting covers laying the card with its bigger hole at the top right.
 
 ## Picking what to reveal
